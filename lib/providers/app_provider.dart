@@ -19,6 +19,7 @@ class AppProvider extends ChangeNotifier {
   Map<String, List<WaiterCall>> waiterCalls = {};
   
   UserProfile? currentUserProfile;
+  List<UserProfile> allProfiles = [];
   Session? currentSession;
 
   bool get isAuthenticated => supabase.auth.currentSession != null;
@@ -29,6 +30,9 @@ class AppProvider extends ChangeNotifier {
     
     if (isAuthenticated) {
       await fetchProfile();
+      if (currentUserProfile?.role == 'admin') {
+        await fetchAllProfiles();
+      }
     }
     
     await fetchClubs();
@@ -92,6 +96,16 @@ class AppProvider extends ChangeNotifier {
       currentUserProfile = UserProfile.fromJson(data);
     } catch (e) {
       print("DEBUG: Profile fetch error: $e");
+    }
+    notifyListeners();
+  }
+
+  Future<void> fetchAllProfiles() async {
+    try {
+      final data = await supabase.from('profiles').select();
+      allProfiles = (data as List).map((e) => UserProfile.fromJson(e)).toList();
+    } catch (e) {
+      print("DEBUG: Error fetching all profiles: $e");
     }
     notifyListeners();
   }

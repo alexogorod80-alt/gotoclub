@@ -88,6 +88,19 @@ class _AdminPageState extends State<AdminPage> {
                 trailing: Text("${b.startTime.hour}:${b.startTime.minute}", style: const TextStyle(color: Colors.purpleAccent)),
               )).toList(),
             ),
+            const SizedBox(height: 24),
+            _buildSection(
+              title: "Персонал",
+              children: app.allProfiles.where((p) => p.role != 'visitor').map((p) => ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: p.role == 'admin' ? Colors.orangeAccent : Colors.tealAccent,
+                  child: Icon(p.role == 'admin' ? Icons.admin_panel_settings : Icons.person),
+                ),
+                title: Text("${p.firstName ?? ""} ${p.lastName ?? ""}", style: const TextStyle(color: Colors.white)),
+                subtitle: Text(p.role, style: const TextStyle(color: Colors.grey)),
+                trailing: Text(p.email ?? "", style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              )).toList(),
+            ),
           ],
         ),
       ),
