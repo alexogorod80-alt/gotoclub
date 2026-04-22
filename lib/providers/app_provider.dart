@@ -200,6 +200,11 @@ class AppProvider extends ChangeNotifier {
     await fetchClubs();
   }
 
+  Future<void> updateOrderStatus(String clubId, String orderId, String status) async {
+    await supabase.from('orders').update({'status': status}).eq('id', orderId);
+    await fetchOrders(clubId);
+  }
+
   double getAverageRating(String clubId) {
     final clubReviews = reviews[clubId] ?? [];
     if (clubReviews.isEmpty) return 0.0;

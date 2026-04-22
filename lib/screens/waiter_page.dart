@@ -111,12 +111,15 @@ class _WaiterPageState extends State<WaiterPage> {
 
   Widget _buildOrdersList(List<dynamic> orders) {
     if (orders.isEmpty) return const Center(child: Text("Заказов нет", style: TextStyle(color: Colors.grey)));
+    final app = context.read<AppProvider>();
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final order = orders[index];
+        final isReady = order.status == 'ready';
+
         return Container(
           decoration: BoxDecoration(
             color: const Color(0xFF1E293B),
@@ -124,8 +127,21 @@ class _WaiterPageState extends State<WaiterPage> {
           ),
           child: ListTile(
             title: Text(order.itemName, style: const TextStyle(color: Colors.white)),
-            subtitle: Text("Стол ${order.tableNumber} • ${order.status}", style: const TextStyle(color: Colors.grey)),
-            trailing: Text("${order.price} ₸", style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+            subtitle: Text("Стол ${order.tableNumber} • ${order.status}", style: TextStyle(color: isReady ? Colors.greenAccent : Colors.orangeAccent)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("${order.price} ₸", style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+                const SizedBox(width: 8),
+                Switch(
+                  value: isReady,
+                  activeColor: Colors.greenAccent,
+                  onChanged: (val) {
+                    app.updateOrderStatus(selectedClub!.id, order.id, val ? 'ready' : 'pending');
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },
