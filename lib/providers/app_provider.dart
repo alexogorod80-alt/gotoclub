@@ -206,4 +206,32 @@ class AppProvider extends ChangeNotifier {
     final total = clubReviews.fold<int>(0, (sum, r) => sum + r.rating);
     return total / clubReviews.length;
   }
+
+  Future<void> toggleFavoriteClub(String clubId) async {
+    if (currentUserProfile == null) return;
+    
+    final favorites = List<String>.from(currentUserProfile!.favoriteClubs);
+    if (favorites.contains(clubId)) {
+      favorites.remove(clubId);
+    } else {
+      favorites.add(clubId);
+    }
+
+    await supabase.from('profiles').update({'favorite_clubs': favorites}).eq('id', currentUserProfile!.id);
+    await fetchProfile();
+  }
+
+  Future<void> toggleFavoriteMenuItem(String itemId) async {
+    if (currentUserProfile == null) return;
+    
+    final favorites = List<String>.from(currentUserProfile!.favoriteMenuItems);
+    if (favorites.contains(itemId)) {
+      favorites.remove(itemId);
+    } else {
+      favorites.add(itemId);
+    }
+
+    await supabase.from('profiles').update({'favorite_menu_items': favorites}).eq('id', currentUserProfile!.id);
+    await fetchProfile();
+  }
 }

@@ -83,6 +83,15 @@ class ClubDetailPage extends StatelessWidget {
                   final item = menuItems[index];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
+                    leading: IconButton(
+                      icon: Icon(
+                        app.currentUserProfile?.favoriteMenuItems.contains(item.id) ?? false
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: Colors.redAccent,
+                      ),
+                      onPressed: () => app.toggleFavoriteMenuItem(item.id),
+                    ),
                     title: Text(item.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
                     subtitle: Text(item.category, style: const TextStyle(color: Colors.grey)),
                     trailing: ElevatedButton(

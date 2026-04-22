@@ -43,7 +43,21 @@ class VisitorPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(club.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+                        Row(
+                          children: [
+                            Text(club.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+                            const SizedBox(width: 8),
+                            IconButton(
+                              icon: Icon(
+                                app.currentUserProfile?.favoriteClubs.contains(club.id) ?? false
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color: Colors.redAccent,
+                              ),
+                              onPressed: () => app.toggleFavoriteClub(club.id),
+                            ),
+                          ],
+                        ),
                         Row(
                           children: [
                             Text(rating.toStringAsFixed(1), style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
