@@ -145,8 +145,29 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> createOrder(String clubId, int tableNumber, String itemName, int price) async {
+    final userId = supabase.auth.currentUser?.id;
+    
+    // Find active booking for this user/table
+    String? bookingId;
+    try {
+      final bookingData = await supabase
+          .from('bookings')
+          .select('id')
+          .eq('club_id', clubId)
+          .eq('table_number', tableNumber)
+          .eq('status', 'active')
+          .maybeSingle();
+      if (bookingData != null) {
+        bookingId = bookingData['id'];
+      }
+    } catch (e) {
+      print("DEBUG: Error finding booking for order: $e");
+    }
+
     await supabase.from('orders').insert({
       'club_id': clubId,
+      'user_id': userId,
+      'booking_id': bookingId,
       'table_number': tableNumber,
       'item_name': itemName,
       'price': price,
