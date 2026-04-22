@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import 'history_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -57,6 +58,21 @@ class ProfilePage extends StatelessWidget {
                         style: const TextStyle(color: Colors.white)),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent.withOpacity(0.2),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                side: const BorderSide(color: Colors.purpleAccent),
+              ),
+              icon: const Icon(Icons.history, color: Colors.white),
+              label: const Text("История бронирований и заказов",
+                  style: TextStyle(color: Colors.white, fontSize: 16)),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const HistoryPage()),
               ),
             ),
             const Spacer(),
