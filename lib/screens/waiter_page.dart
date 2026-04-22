@@ -99,7 +99,7 @@ class _WaiterPageState extends State<WaiterPage> {
             trailing: ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.white10),
               onPressed: () {
-                // Mark as resolved logic
+                context.read<AppProvider>().resolveWaiterCall(selectedClub!.id, call.id);
               },
               child: const Text("Ок", style: TextStyle(color: Colors.greenAccent)),
             ),

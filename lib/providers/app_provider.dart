@@ -195,6 +195,11 @@ class AppProvider extends ChangeNotifier {
     await fetchWaiterCalls(clubId);
   }
 
+  Future<void> resolveWaiterCall(String clubId, String callId) async {
+    await supabase.from('waiter_calls').delete().eq('id', callId);
+    await fetchWaiterCalls(clubId);
+  }
+
   Future<void> updateClubLoad(String clubId, int loadPercent) async {
     await supabase.from('clubs').update({'load_percent': loadPercent}).eq('id', clubId);
     await fetchClubs();
