@@ -106,7 +106,7 @@ class _AppInitializerState extends State<AppInitializer> {
 
     // 3. Role-based routing
     final role = provider.currentUserProfile!.role;
-    print("DEBUG: Current role is $role");
+    debugPrint("DEBUG: Current role is $role");
 
     Widget home;
     switch (role) {
