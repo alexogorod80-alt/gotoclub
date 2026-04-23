@@ -28,34 +28,52 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
     final menuItems = app.menus[widget.club.id] ?? [];
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(widget.club.name),
+        title: Text(widget.club.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+        centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.club.imageUrl != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: CachedNetworkImage(
-                  imageUrl: widget.club.imageUrl!,
-                  height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(height: 24),
-            ],
+            // Prominent Header Card
             ShadcnCard(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              padding: const EdgeInsets.all(24),
+              child: Column(
                 children: [
-                  _buildStat(Icons.people, "${widget.club.loadPercent}%", "Загрузка"),
-                  _buildStat(Icons.star, app.getAverageRating(widget.club.id).toStringAsFixed(1), "Рейтинг"),
-                  _buildStat(Icons.location_on, "Карта", "Проезд"),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.nightlife, size: 48, color: AppColors.primary),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    widget.club.name,
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.location_on_rounded, size: 14, color: AppColors.mutedForeground),
+                      const SizedBox(width: 4),
+                      Text(widget.club.address ?? "Адрес не указан", style: const TextStyle(color: AppColors.mutedForeground)),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildStatItem("5.0", "РЕЙТИНГ", Colors.orange),
+                      Container(width: 1, height: 30, color: AppColors.border),
+                      _buildStatItem("${widget.club.loadPercent}%", "ЗАГРУЗКА", AppColors.success),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -65,7 +83,7 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
                 Expanded(
                   child: ShadcnButton(
                     onPressed: () => _showBookingDialog(context, app),
-                    child: const Text("Забронировать стол"),
+                    child: const Text("БРОНИРОВАТЬ"),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -73,7 +91,7 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
                   child: ShadcnButton(
                     variant: ButtonVariant.outline,
                     onPressed: () => _showCallWaiterDialog(context, app),
-                    child: const Text("Позвать официанта"),
+                    child: const Text("ОФИЦИАНТ"),
                   ),
                 ),
               ],
@@ -92,13 +110,12 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
     );
   }
 
-  Widget _buildStat(IconData icon, String value, String label) {
+  Widget _buildStatItem(String value, String label, Color color) {
     return Column(
       children: [
-        Icon(icon, color: AppColors.primary, size: 24),
-        const SizedBox(height: 8),
-        Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
+        const SizedBox(height: 4),
+        Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.mutedForeground, letterSpacing: 1)),
       ],
     );
   }
@@ -122,32 +139,29 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
         final isFavorite = app.currentUserProfile?.favoriteMenuItems.contains(item.id) ?? false;
 
         return ShadcnCard(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              IconButton(
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? AppColors.destructive : AppColors.mutedForeground,
-                ),
-                onPressed: () => app.toggleFavoriteMenuItem(item.id),
-              ),
-              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(item.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white)),
                     Text(item.category, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
                   ],
                 ),
               ),
-              Text("${item.price} ₸", style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
-              const SizedBox(width: 12),
-              ShadcnButton(
-                size: ButtonSize.sm,
-                onPressed: () => _showOrderDialog(context, app, item),
-                child: const Text("Заказать"),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text("${item.price} ₸", style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary, fontSize: 16)),
+                  const SizedBox(height: 8),
+                  ShadcnButton(
+                    size: ButtonSize.sm,
+                    onPressed: () => _showOrderDialog(context, app, item),
+                    child: const Text("ЗАКАЗАТЬ"),
+                  ),
+                ],
               ),
             ],
           ),
@@ -162,11 +176,11 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _infoRow(Icons.schedule, "Часы работы", "20:00 - 06:00"),
+          _infoRow(Icons.schedule_rounded, "Часы работы", "20:00 - 06:00"),
           const SizedBox(height: 16),
-          _infoRow(Icons.check_circle_outline, "Дресс-код", widget.club.dressCode ?? "Casual"),
+          _infoRow(Icons.check_circle_outline_rounded, "Дресс-код", widget.club.dressCode ?? "Casual"),
           const SizedBox(height: 16),
-          _infoRow(Icons.info_outline, "Описание", "Лучшее место для вашего отдыха с качественной музыкой и атмосферой."),
+          _infoRow(Icons.info_outline_rounded, "Описание", "Лучшее место для вашего отдыха с качественной музыкой и атмосферой."),
         ],
       ),
     );
@@ -176,14 +190,15 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 12),
+        Icon(icon, size: 20, color: AppColors.primary),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
-              Text(value, style: const TextStyle(fontSize: 14, color: Colors.white)),
+              Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.mutedForeground, letterSpacing: 0.5)),
+              const SizedBox(height: 2),
+              Text(value, style: const TextStyle(fontSize: 15, color: Colors.white)),
             ],
           ),
         ),
@@ -265,18 +280,18 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: AppColors.border)),
-        title: const Text("Позвать официанта", style: TextStyle(color: Colors.white)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
+        title: const Text("ПОЗВАТЬ ОФИЦИАНТА", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
         content: ShadcnInput(
           controller: tableController,
-          label: "Ваш номер стола",
+          label: "ВАШ НОМЕР СТОЛА",
           keyboardType: TextInputType.number,
           onChanged: (val) => table = val,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context), 
-            child: const Text("Отмена", style: TextStyle(color: AppColors.mutedForeground)),
+            child: const Text("ОТМЕНА", style: TextStyle(color: AppColors.mutedForeground)),
           ),
           ShadcnButton(
             size: ButtonSize.sm,
@@ -284,7 +299,7 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
               app.callWaiter(widget.club.id, int.tryParse(table) ?? 1);
               Navigator.pop(context);
             },
-            child: const Text("Вызвать"),
+            child: const Text("ВЫЗВАТЬ"),
           ),
         ],
       ),
@@ -298,18 +313,18 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: AppColors.border)),
-        title: Text("Заказать ${item.name}", style: const TextStyle(color: Colors.white)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
+        title: Text("ЗАКАЗАТЬ: ${item.name.toUpperCase()}", style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
         content: ShadcnInput(
           controller: tableController,
-          label: "Ваш номер стола",
+          label: "ВАШ НОМЕР СТОЛА",
           keyboardType: TextInputType.number,
           onChanged: (val) => table = val,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context), 
-            child: const Text("Отмена", style: TextStyle(color: AppColors.mutedForeground)),
+            child: const Text("ОТМЕНА", style: TextStyle(color: AppColors.mutedForeground)),
           ),
           ShadcnButton(
             size: ButtonSize.sm,
@@ -317,7 +332,7 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
               app.createOrder(widget.club.id, int.tryParse(table) ?? 1, item.name, item.price);
               Navigator.pop(context);
             },
-            child: const Text("Заказать"),
+            child: const Text("ЗАКАЗАТЬ"),
           ),
         ],
       ),

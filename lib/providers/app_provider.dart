@@ -176,14 +176,14 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> fetchOrders(String clubId) async {
     try {
-      final data = await supabase.from('orders').select().eq('club_id', clubId);
+      final data = await supabase.from('orders').select().eq('club_id', clubId).order('created_at', ascending: true);
       orders[clubId] = (data as List).map((e) => Order.fromJson(e)).toList();
     } catch (e) {}
   }
 
   Future<void> fetchBookings(String clubId) async {
     try {
-      final data = await supabase.from('bookings').select().eq('club_id', clubId);
+      final data = await supabase.from('bookings').select().eq('club_id', clubId).order('start_time', ascending: true);
       bookings[clubId] = (data as List).map((e) => Booking.fromJson(e)).toList();
     } catch (e) {}
   }
@@ -197,7 +197,7 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> fetchWaiterCalls(String clubId) async {
     try {
-      final data = await supabase.from('waiter_calls').select().eq('club_id', clubId);
+      final data = await supabase.from('waiter_calls').select().eq('club_id', clubId).order('created_at', ascending: true);
       waiterCalls[clubId] = (data as List).map((e) => WaiterCall.fromJson(e)).toList();
     } catch (e) {}
   }
@@ -256,16 +256,19 @@ class AppProvider extends ChangeNotifier {
   Future<void> resolveWaiterCall(String clubId, String callId) async {
     await supabase.from('waiter_calls').delete().eq('id', callId);
     await fetchWaiterCalls(clubId);
+    notifyListeners();
   }
 
   Future<void> updateClubLoad(String clubId, int loadPercent) async {
     await supabase.from('clubs').update({'load_percent': loadPercent}).eq('id', clubId);
     await fetchClubs();
+    notifyListeners();
   }
 
   Future<void> updateOrderStatus(String clubId, String orderId, String status) async {
     await supabase.from('orders').update({'status': status}).eq('id', orderId);
     await fetchOrders(clubId);
+    notifyListeners();
   }
 
   double getAverageRating(String clubId) {

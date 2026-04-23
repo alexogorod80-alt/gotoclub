@@ -136,6 +136,7 @@ class _WaiterPageState extends State<WaiterPage> {
         final isReady = order.status == 'ready';
 
         return ShadcnCard(
+          key: ValueKey(order.id), // Added unique key
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
