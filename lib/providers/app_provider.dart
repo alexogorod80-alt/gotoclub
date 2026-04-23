@@ -29,13 +29,13 @@ class AppProvider extends ChangeNotifier {
     currentSession = supabase.auth.currentSession;
     
     if (isAuthenticated) {
-      await fetchProfile();
+      await fetchProfile(silent: true);
       if (currentUserProfile?.role == 'admin') {
-        await fetchAllProfiles();
+        await fetchAllProfiles(silent: true);
       }
     }
     
-    await fetchClubs();
+    await fetchClubs(silent: true);
     
     if (clubs.isNotEmpty) {
       for (var club in clubs) {
@@ -51,31 +51,61 @@ class AppProvider extends ChangeNotifier {
 
   /// 🔐 AUTH: Sign Up
   Future<void> signUp(String email, String password, String firstName, String lastName, String role) async {
-    final response = await supabase.auth.signUp(
-      email: email,
-      password: password,
-    );
+    try {
+      final response = await supabase.auth.signUp(
+        email: email,
+        password: password,
+        data: {
+          'first_name': firstName,
+          'last_name': lastName,
+        },
+      );
 
-    if (response.user != null) {
-      // Create profile in public.profiles
-      await supabase.from('profiles').insert({
-        'id': response.user!.id,
-        'email': email,
-        'first_name': firstName,
-        'last_name': lastName,
-        'role': role,
-      });
-      await loadInitialData();
+      if (response.user != null) {
+        await supabase.from('profiles').upsert({
+          'id': response.user!.id,
+          'email': email,
+          'first_name': firstName,
+          'last_name': lastName,
+          'role': role,
+        });
+        currentSession = response.session ?? supabase.auth.currentSession;
+        await loadInitialData();
+      }
+    } on AuthException catch (e) {
+      if (e.code == 'user_already_exists' || e.message.contains('already registered')) {
+        // Silent switch to sign in, passing names to recover profile if needed
+        await signIn(email, password, firstName: firstName, lastName: lastName);
+      } else {
+        rethrow;
+      }
     }
   }
 
   /// 🔐 AUTH: Sign In
-  Future<void> signIn(String email, String password) async {
-    await supabase.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
-    await loadInitialData();
+  Future<void> signIn(String email, String password, {String? firstName, String? lastName}) async {
+    try {
+      final response = await supabase.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      currentSession = response.session;
+
+      // If we have names (from a failed signUp attempt), update the profile
+      if (firstName != null && lastName != null && response.user != null) {
+        await supabase.from('profiles').upsert({
+          'id': response.user!.id,
+          'email': email,
+          'first_name': firstName,
+          'last_name': lastName,
+        });
+      }
+
+      await loadInitialData();
+    } catch (e) {
+      print("DEBUG: Unexpected signIn error: $e");
+      rethrow;
+    }
   }
 
   /// 🔐 AUTH: Sign Out
@@ -87,43 +117,57 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// 🔐 AUTH: Fetch Profile
-  Future<void> fetchProfile() async {
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) return;
+  Future<void> fetchProfile({bool silent = false}) async {
+    final user = supabase.auth.currentUser;
+    if (user == null) return;
 
     try {
-      final data = await supabase.from('profiles').select().eq('id', userId).single();
-      currentUserProfile = UserProfile.fromJson(data);
+      final data = await supabase.from('profiles').select().eq('id', user.id).maybeSingle();
+      
+      if (data == null) {
+        // Fallback: create basic profile if it missing but user exists in Auth
+        final newProfile = {
+          'id': user.id,
+          'email': user.email,
+          'role': 'visitor',
+          'first_name': 'User',
+          'last_name': user.id.substring(0, 5),
+        };
+        await supabase.from('profiles').insert(newProfile);
+        currentUserProfile = UserProfile.fromJson(newProfile);
+      } else {
+        currentUserProfile = UserProfile.fromJson(data);
+      }
     } catch (e) {
-      print("DEBUG: Profile fetch error: $e");
+      print("DEBUG: Profile fetch/create error: $e");
     }
-    notifyListeners();
+    if (!silent) notifyListeners();
   }
 
-  Future<void> fetchAllProfiles() async {
+  Future<void> fetchAllProfiles({bool silent = false}) async {
     try {
       final data = await supabase.from('profiles').select();
       allProfiles = (data as List).map((e) => UserProfile.fromJson(e)).toList();
     } catch (e) {
       print("DEBUG: Error fetching all profiles: $e");
     }
-    notifyListeners();
+    if (!silent) notifyListeners();
   }
 
   // --- DATA FETCHING ---
-  Future<void> fetchClubs() async {
+  Future<void> fetchClubs({bool silent = false}) async {
     try {
-      final data = await supabase.from('clubs').select('id, name, address, dress_code, load_percent');
+      final data = await supabase.from('clubs').select('*');
       clubs = (data as List).map((e) => Club.fromJson(e)).toList();
     } catch (e) {
       print("DEBUG: Error fetching clubs: $e");
     }
-    notifyListeners();
+    if (!silent) notifyListeners();
   }
 
   Future<void> fetchMenu(String clubId) async {
     try {
-      final data = await supabase.from('menu_items').select('id, club_id, name, category, price, description').eq('club_id', clubId);
+      final data = await supabase.from('menu_items').select('*').eq('club_id', clubId);
       menus[clubId] = (data as List).map((e) => MenuItem.fromJson(e)).toList();
     } catch (e) {
       print("DEBUG: Error fetching menu: $e");
@@ -257,5 +301,65 @@ class AppProvider extends ChangeNotifier {
 
     await supabase.from('profiles').update({'favorite_menu_items': favorites}).eq('id', currentUserProfile!.id);
     await fetchProfile();
+  }
+
+  // --- Compatibility Methods ---
+  Map<String, dynamic> getClubData(String clubName) {
+    final club = clubs.firstWhere((c) => c.name == clubName, orElse: () => Club(id: '', name: clubName, tables: []));
+    final clubBookings = bookings[club.id] ?? [];
+    final clubOrders = orders[club.id] ?? [];
+    
+    return {
+      "loadPercent": club.loadPercent,
+      "bookingsList": clubBookings.map((b) => {
+        "table": b.tableNumber,
+        "time": b.startTime.toIso8601String(),
+        "visitor": b.visitorName,
+      }).toList(),
+      "ordersList": clubOrders.map((o) => {
+        "table": o.tableNumber,
+        "drink": o.itemName,
+        "price": o.price,
+      }).toList(),
+    };
+  }
+
+  Future<void> bookTable(String clubName, int tableNumber) async {
+    final club = clubs.firstWhere((c) => c.name == clubName);
+    await createBooking(club.id, tableNumber, "${currentUserProfile?.firstName ?? ""} ${currentUserProfile?.lastName ?? ""}".trim(), DateTime.now());
+  }
+
+  Future<void> cancelBooking(String clubName, int tableNumber) async {
+    final club = clubs.firstWhere((c) => c.name == clubName);
+    final booking = bookings[club.id]?.firstWhere((b) => b.tableNumber == tableNumber && b.status == 'active');
+    if (booking != null) {
+      await supabase.from('bookings').update({'status': 'cancelled'}).eq('id', booking.id);
+      await fetchBookings(club.id);
+    }
+  }
+
+  List<Map<String, dynamic>> getOrdersByTable(String clubName, int tableNumber) {
+    final club = clubs.firstWhere((c) => c.name == clubName);
+    return (orders[club.id] ?? [])
+        .where((o) => o.tableNumber == tableNumber)
+        .map((o) => {"drink": o.itemName, "price": o.price})
+        .toList();
+  }
+
+  int getTableTotal(String clubName, int tableNumber) {
+    final club = clubs.firstWhere((c) => c.name == clubName);
+    return (orders[club.id] ?? [])
+        .where((o) => o.tableNumber == tableNumber)
+        .fold(0, (sum, o) => sum + o.price);
+  }
+
+  List<MenuItem> getMenu(String clubName, String category) {
+    final club = clubs.firstWhere((c) => c.name == clubName, orElse: () => Club(id: '', name: clubName, tables: []));
+    return (menus[club.id] ?? []).where((m) => m.category == category).toList();
+  }
+
+  Future<void> addOrder(String clubName, int tableNumber, String drink, int price) async {
+    final club = clubs.firstWhere((c) => c.name == clubName);
+    await createOrder(club.id, tableNumber, drink, price);
   }
 }

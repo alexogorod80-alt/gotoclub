@@ -1,39 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import '../theme/app_colors.dart';
+import '../widgets/shadcn/card.dart';
+import '../widgets/shadcn/badge.dart';
+import '../widgets/shadcn/tabs.dart';
 
-class HistoryPage extends StatelessWidget {
+class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
+
+  @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends State<HistoryPage> {
+  int _activeTab = 0;
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final userId = app.supabase.auth.currentUser?.id;
 
-    // Filter all bookings and orders for this user
     final userBookings = app.bookings.values.expand((x) => x).where((b) => b.userId == userId).toList();
     final userOrders = app.orders.values.expand((x) => x).where((o) => o.userId == userId).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text("История")),
-      body: DefaultTabController(
-        length: 2,
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const TabBar(
-              indicatorColor: Colors.purpleAccent,
-              tabs: [
-                Tab(text: "Брони"),
-                Tab(text: "Заказы"),
-              ],
+            ShadcnTabs(
+              tabs: const ["Бронирования", "Заказы"],
+              selectedIndex: _activeTab,
+              onTabChanged: (i) => setState(() => _activeTab = i),
             ),
+            const SizedBox(height: 24),
             Expanded(
-              child: TabBarView(
-                children: [
-                  _buildBookingsList(userBookings, app),
-                  _buildOrdersList(userOrders),
-                ],
-              ),
+              child: _activeTab == 0 
+                ? _buildBookingsList(userBookings, app)
+                : _buildOrdersList(userOrders, app),
             ),
           ],
         ),
@@ -42,31 +48,66 @@ class HistoryPage extends StatelessWidget {
   }
 
   Widget _buildBookingsList(List<dynamic> bookings, AppProvider app) {
-    if (bookings.isEmpty) return const Center(child: Text("Нет истории броней"));
-    return ListView.builder(
+    if (bookings.isEmpty) return const Center(child: Text("Нет истории броней", style: TextStyle(color: AppColors.mutedForeground)));
+    return ListView.separated(
       itemCount: bookings.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final b = bookings[index];
         final club = app.clubs.firstWhere((c) => c.id == b.clubId, orElse: () => app.clubs.first);
-        return ListTile(
-          title: Text(club.name),
-          subtitle: Text("Стол ${b.tableNumber} • ${b.startTime.toString().split('.')[0]}"),
-          trailing: Text(b.status, style: TextStyle(color: b.status == 'active' ? Colors.green : Colors.grey)),
+        return ShadcnCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(Icons.event_seat, color: AppColors.primary),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(club.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text("Стол ${b.tableNumber} • ${b.startTime.toString().split(' ')[0]}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                  ],
+                ),
+              ),
+              ShadcnBadge(
+                outline: b.status != 'active',
+                color: b.status == 'active' ? AppColors.success : AppColors.mutedForeground,
+                child: Text(b.status.toUpperCase()),
+              ),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildOrdersList(List<dynamic> orders) {
-    if (orders.isEmpty) return const Center(child: Text("Нет истории заказов"));
-    return ListView.builder(
+  Widget _buildOrdersList(List<dynamic> orders, AppProvider app) {
+    if (orders.isEmpty) return const Center(child: Text("Нет истории заказов", style: TextStyle(color: AppColors.mutedForeground)));
+    return ListView.separated(
       itemCount: orders.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final o = orders[index];
-        return ListTile(
-          title: Text(o.itemName),
-          subtitle: Text("Стол ${o.tableNumber} • ${o.createdAt.toString().split('.')[0]}"),
-          trailing: Text("${o.price} ₸", style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
+        final club = app.clubs.firstWhere((c) => c.id == o.clubId, orElse: () => app.clubs.first);
+        return ShadcnCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(Icons.receipt_long, color: AppColors.primary),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(o.itemName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text("${club.name} • Стол ${o.tableNumber}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                  ],
+                ),
+              ),
+              Text("${o.price} ₸", style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.success)),
+            ],
+          ),
         );
       },
     );

@@ -112,10 +112,10 @@ class _MenuPageState extends State<MenuPage> with SingleTickerProviderStateMixin
             return GestureDetector(
               onTap: () async {
                 await app.addOrder(
-                  clubName: widget.clubName,
-                  drink: item.name,
-                  price: item.price,
-                  table: table,
+                  widget.clubName,
+                  table,
+                  item.name,
+                  item.price,
                 );
 
                 if (!context.mounted) return;

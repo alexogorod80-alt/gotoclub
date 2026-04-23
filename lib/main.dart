@@ -3,12 +3,15 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'providers/app_provider.dart';
+import 'theme/app_theme.dart';
+import 'theme/app_colors.dart';
 import 'screens/home_page.dart';
 import 'screens/auth_page.dart';
 import 'screens/admin_page.dart';
 import 'screens/waiter_page.dart';
 import 'screens/visitor_page.dart';
 import 'screens/main_shell.dart';
+import 'screens/qr_menu_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,15 +37,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Watch The Party',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0F172A),
-        primaryColor: Colors.purpleAccent,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.black,
-          elevation: 0,
-        ),
-      ),
+      theme: AppTheme.darkTheme,
+      onGenerateRoute: (settings) {
+        if (settings.name != null && settings.name!.startsWith('/menu/')) {
+          final clubId = settings.name!.replaceFirst('/menu/', '');
+          return MaterialPageRoute(builder: (_) => QrMenuPage(clubId: clubId));
+        }
+        return null;
+      },
       home: const AppInitializer(),
     );
   }
@@ -78,9 +80,10 @@ class _AppInitializerState extends State<AppInitializer> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
+        backgroundColor: AppColors.background,
         body: Center(
           child: CircularProgressIndicator(
-            color: Colors.purpleAccent,
+            color: AppColors.primary,
           ),
         ),
       );
@@ -96,6 +99,7 @@ class _AppInitializerState extends State<AppInitializer> {
     // 2. If authenticated but profile not loaded yet
     if (provider.currentUserProfile == null) {
       return const Scaffold(
+        backgroundColor: AppColors.background,
         body: Center(child: Text("Загрузка профиля...", style: TextStyle(color: Colors.white))),
       );
     }

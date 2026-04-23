@@ -1,17 +1,86 @@
-# wttp
+# Club App (Watch The Party) — Полное руководство 🚀
 
-A new Flutter project.
+Это комплексное приложение для управления ночными клубами и ресторанами. Включает в себя клиентскую часть (Flutter), админ-панель и быстрый сервис меню по QR-коду (FastAPI).
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 📋 1. Подготовка системы
 
-A few resources to get you started if this is your first Flutter project:
+Перед запуском убедитесь, что у вас установлены следующие инструменты:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### А. Flutter (Фронтенд)
+1.  Скачайте Flutter SDK с [официального сайта](https://docs.flutter.dev/get-started/install).
+2.  Добавьте `flutter/bin` в переменные окружения (PATH).
+3.  Выполните команду в терминале, чтобы проверить готовность:
+    ```bash
+    flutter doctor
+    ```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Б. Python (Бэкэнд меню)
+1.  Установите Python 3.9 или выше.
+2.  Убедитесь, что `pip` работает:
+    ```bash
+    python3 --version
+    ```
+
+### В. Tailscale (Для работы QR-кодов)
+Если вы хотите сканировать QR-код с реального телефона:
+1.  Установите [Tailscale](https://tailscale.com/) на компьютер и на телефон.
+2.  Зайдите в один и тот же аккаунт на обоих устройствах.
+3.  Это создаст защищенную сеть, через которую телефон "увидит" сервер на вашем компе.
+
+---
+
+## 🚀 2. Первый запуск
+
+1.  **Склонируйте или распакуйте проект** в папку.
+2.  **Откройте терминал** в этой папке.
+3.  **Установите зависимости Flutter**:
+    ```bash
+    flutter pub get
+    ```
+4.  **Установите зависимости Python**:
+    ```bash
+    pip install fastapi uvicorn supabase
+    ```
+5.  **Дайте права скрипту запуска** (только для macOS/Linux):
+    ```bash
+    chmod +x run_project.sh
+    ```
+6.  **Запустите проект**:
+    ```bash
+    ./run_project.sh
+    ```
+
+---
+
+## 🛠 3. Как это работает
+
+### Скрипт `run_project.sh` делает следующее:
+*   Определяет ваш IP в сети Tailscale (чтобы QR-коды работали сразу).
+*   Запускает сервис меню на порту `8000`.
+*   Запускает Flutter Web на порту `53428`.
+
+### Доступ к ролям:
+*   **Visitor**: Доступен сразу после регистрации. Можно бронировать столы на карте и делать заказы.
+*   **Admin / Waiter**: Чтобы протестировать эти панели, вам нужно вручную изменить роль вашего пользователя в базе данных Supabase (таблица `profiles`, колонка `role`).
+
+---
+
+## 📱 4. Проверка QR-меню
+
+1.  Запустите приложение и зайдите под ролью `admin`.
+2.  В верхнем меню нажмите на иконку **QR-кода**.
+3.  Отсканируйте код камерой телефона.
+4.  У вас откроется легкая и быстрая страница меню, которая берет данные напрямую из базы.
+
+---
+
+## ❓ 5. Решение проблем
+
+*   **Порт 8000 или 53428 занят**: Попробуйте закрыть другие программы или перезагрузить терминал.
+*   **Картинки не грузятся**: Проверьте подключение к интернету. Мы используем CDN Яндекса для стабильности.
+*   **QR-код не открывается на телефоне**: Проверьте, включен ли Tailscale на обоих устройствах.
+
+---
+Разработано специально для **Club App Project**. Приятного тестирования!

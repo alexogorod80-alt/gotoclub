@@ -1,39 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../providers/app_provider.dart';
 import '../models/club.dart';
-import '../models/menu_item.dart';
+import './table_selection_page.dart';
+import '../theme/app_colors.dart';
+import '../widgets/shadcn/card.dart';
+import '../widgets/shadcn/button.dart';
+import '../widgets/shadcn/badge.dart';
+import '../widgets/shadcn/tabs.dart';
+import '../widgets/shadcn/input.dart';
 
-class ClubDetailPage extends StatelessWidget {
+class ClubDetailPage extends StatefulWidget {
   final Club club;
-
   const ClubDetailPage({super.key, required this.club});
+
+  @override
+  State<ClubDetailPage> createState() => _ClubDetailPageState();
+}
+
+class _ClubDetailPageState extends State<ClubDetailPage> {
+  int _activeTab = 0; // 0: Меню, 1: Инфо
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final menuItems = app.menus[club.id] ?? [];
+    final menuItems = app.menus[widget.club.id] ?? [];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(club.name),
+        title: Text(widget.club.name),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(16),
+            if (widget.club.imageUrl != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: CachedNetworkImage(
+                  imageUrl: widget.club.imageUrl!,
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
+              const SizedBox(height: 24),
+            ],
+            ShadcnCard(
+              padding: const EdgeInsets.all(20),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildStat(Icons.people, "${club.loadPercent}%", "Загрузка"),
-                  _buildStat(Icons.star, app.getAverageRating(club.id).toStringAsFixed(1), "Рейтинг"),
+                  _buildStat(Icons.people, "${widget.club.loadPercent}%", "Загрузка"),
+                  _buildStat(Icons.star, app.getAverageRating(widget.club.id).toStringAsFixed(1), "Рейтинг"),
                   _buildStat(Icons.location_on, "Карта", "Проезд"),
                 ],
               ),
@@ -42,26 +63,15 @@ class ClubDetailPage extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
+                  child: ShadcnButton(
                     onPressed: () => _showBookingDialog(context, app),
                     child: const Text("Забронировать стол"),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.purpleAccent),
-                      foregroundColor: Colors.purpleAccent,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
+                  child: ShadcnButton(
+                    variant: ButtonVariant.outline,
                     onPressed: () => _showCallWaiterDialog(context, app),
                     child: const Text("Позвать официанта"),
                   ),
@@ -69,42 +79,13 @@ class ClubDetailPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 32),
-            const Text("Меню", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
-            const SizedBox(height: 16),
-            if (menuItems.isEmpty)
-              const Center(child: Text("Меню пока не заполнено", style: TextStyle(color: Colors.grey)))
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: menuItems.length,
-                separatorBuilder: (_, __) => const Divider(color: Colors.white12),
-                itemBuilder: (context, index) {
-                  final item = menuItems[index];
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: IconButton(
-                      icon: Icon(
-                        app.currentUserProfile?.favoriteMenuItems.contains(item.id) ?? false
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                        color: Colors.redAccent,
-                      ),
-                      onPressed: () => app.toggleFavoriteMenuItem(item.id),
-                    ),
-                    title: Text(item.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-                    subtitle: Text(item.category, style: const TextStyle(color: Colors.grey)),
-                    trailing: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white10,
-                        elevation: 0,
-                      ),
-                      onPressed: () => _showOrderDialog(context, app, item),
-                      child: Text("${item.price} ₸", style: const TextStyle(color: Colors.greenAccent)),
-                    ),
-                  );
-                },
-              ),
+            ShadcnTabs(
+              tabs: const ["Меню", "Информация"],
+              selectedIndex: _activeTab,
+              onTabChanged: (i) => setState(() => _activeTab = i),
+            ),
+            const SizedBox(height: 24),
+            if (_activeTab == 0) _buildMenu(app, menuItems) else _buildInfo(),
           ],
         ),
       ),
@@ -114,104 +95,229 @@ class ClubDetailPage extends StatelessWidget {
   Widget _buildStat(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(icon, color: Colors.purpleAccent),
+        Icon(icon, color: AppColors.primary, size: 24),
         const SizedBox(height: 8),
         Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
       ],
     );
   }
 
-  void _showBookingDialog(BuildContext context, AppProvider app) {
-    String table = "1";
-    String name = "${app.currentUserProfile?.firstName ?? ""} ${app.currentUserProfile?.lastName ?? ""}".trim();
-    final TextEditingController nameController = TextEditingController(text: name);
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
-        title: const Text("Забронировать стол", style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: "Ваше имя", labelStyle: TextStyle(color: Colors.grey)),
-              onChanged: (val) => name = val,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: "Номер стола (1-20)", labelStyle: TextStyle(color: Colors.grey)),
-              keyboardType: TextInputType.number,
-              onChanged: (val) => table = val,
-            ),
-          ],
+  Widget _buildMenu(AppProvider app, List menuItems) {
+    if (menuItems.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 40),
+          child: Text("Меню пока не заполнено", style: TextStyle(color: AppColors.mutedForeground)),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Отмена")),
-          TextButton(
-            onPressed: () {
-              app.createBooking(club.id, int.tryParse(table) ?? 1, name, DateTime.now());
-              Navigator.pop(context);
-            },
-            child: const Text("Ок", style: TextStyle(color: Colors.purpleAccent)),
+      );
+    }
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: menuItems.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final item = menuItems[index];
+        final isFavorite = app.currentUserProfile?.favoriteMenuItems.contains(item.id) ?? false;
+
+        return ShadcnCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              IconButton(
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? AppColors.destructive : AppColors.mutedForeground,
+                ),
+                onPressed: () => app.toggleFavoriteMenuItem(item.id),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(item.category, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                  ],
+                ),
+              ),
+              Text("${item.price} ₸", style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+              const SizedBox(width: 12),
+              ShadcnButton(
+                size: ButtonSize.sm,
+                onPressed: () => _showOrderDialog(context, app, item),
+                child: const Text("Заказать"),
+              ),
+            ],
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildInfo() {
+    return ShadcnCard(
+      title: const Text("О заведении"),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _infoRow(Icons.schedule, "Часы работы", "20:00 - 06:00"),
+          const SizedBox(height: 16),
+          _infoRow(Icons.check_circle_outline, "Дресс-код", widget.club.dressCode ?? "Casual"),
+          const SizedBox(height: 16),
+          _infoRow(Icons.info_outline, "Описание", "Лучшее место для вашего отдыха с качественной музыкой и атмосферой."),
         ],
       ),
     );
+  }
+
+  Widget _infoRow(IconData icon, String title, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: AppColors.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+              Text(value, style: const TextStyle(fontSize: 14, color: Colors.white)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showBookingDialog(BuildContext context, AppProvider app) async {
+    final DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 30)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.primary,
+              onPrimary: Colors.white,
+              surface: AppColors.card,
+              onSurface: Colors.white,
+            ),
+            dialogBackgroundColor: AppColors.background,
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (selectedDate != null) {
+      if (!context.mounted) return;
+      final TimeOfDay? selectedTime = await showTimePicker(
+        context: context,
+        initialTime: const TimeOfDay(hour: 22, minute: 0),
+        builder: (context, child) {
+          return Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: const ColorScheme.dark(
+                primary: AppColors.primary,
+                onPrimary: Colors.white,
+                surface: AppColors.card,
+                onSurface: Colors.white,
+              ),
+              dialogBackgroundColor: AppColors.background,
+            ),
+            child: child!,
+          );
+        },
+      );
+
+      if (selectedTime != null) {
+        final combinedDateTime = DateTime(
+          selectedDate.year,
+          selectedDate.month,
+          selectedDate.day,
+          selectedTime.hour,
+          selectedTime.minute,
+        );
+
+        if (context.mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => TableSelectionPage(
+                club: widget.club,
+                selectedTime: combinedDateTime,
+              ),
+            ),
+          );
+        }
+      }
+    }
   }
 
   void _showCallWaiterDialog(BuildContext context, AppProvider app) {
     String table = "1";
+    final tableController = TextEditingController(text: table);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: AppColors.border)),
         title: const Text("Позвать официанта", style: TextStyle(color: Colors.white)),
-        content: TextField(
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(labelText: "Ваш номер стола", labelStyle: TextStyle(color: Colors.grey)),
+        content: ShadcnInput(
+          controller: tableController,
+          label: "Ваш номер стола",
           keyboardType: TextInputType.number,
           onChanged: (val) => table = val,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Отмена")),
           TextButton(
+            onPressed: () => Navigator.pop(context), 
+            child: const Text("Отмена", style: TextStyle(color: AppColors.mutedForeground)),
+          ),
+          ShadcnButton(
+            size: ButtonSize.sm,
             onPressed: () {
-              app.callWaiter(club.id, int.tryParse(table) ?? 1);
+              app.callWaiter(widget.club.id, int.tryParse(table) ?? 1);
               Navigator.pop(context);
             },
-            child: const Text("Вызвать", style: TextStyle(color: Colors.purpleAccent)),
+            child: const Text("Вызвать"),
           ),
         ],
       ),
     );
   }
 
-  void _showOrderDialog(BuildContext context, AppProvider app, MenuItem item) {
+  void _showOrderDialog(BuildContext context, AppProvider app, dynamic item) {
     String table = "1";
+    final tableController = TextEditingController(text: table);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: AppColors.border)),
         title: Text("Заказать ${item.name}", style: const TextStyle(color: Colors.white)),
-        content: TextField(
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(labelText: "Ваш номер стола", labelStyle: TextStyle(color: Colors.grey)),
+        content: ShadcnInput(
+          controller: tableController,
+          label: "Ваш номер стола",
           keyboardType: TextInputType.number,
           onChanged: (val) => table = val,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Отмена")),
           TextButton(
+            onPressed: () => Navigator.pop(context), 
+            child: const Text("Отмена", style: TextStyle(color: AppColors.mutedForeground)),
+          ),
+          ShadcnButton(
+            size: ButtonSize.sm,
             onPressed: () {
-              app.createOrder(club.id, int.tryParse(table) ?? 1, item.name, item.price);
+              app.createOrder(widget.club.id, int.tryParse(table) ?? 1, item.name, item.price);
               Navigator.pop(context);
             },
-            child: const Text("Заказать", style: TextStyle(color: Colors.purpleAccent)),
+            child: const Text("Заказать"),
           ),
         ],
       ),

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/club.dart';
+import '../theme/app_colors.dart';
+import '../widgets/shadcn/card.dart';
+import '../widgets/shadcn/badge.dart';
+import '../widgets/shadcn/tabs.dart';
+import '../widgets/shadcn/button.dart';
 
 class WaiterPage extends StatefulWidget {
   const WaiterPage({super.key});
@@ -12,6 +17,7 @@ class WaiterPage extends StatefulWidget {
 
 class _WaiterPageState extends State<WaiterPage> {
   Club? selectedClub;
+  int _activeTab = 0; // 0: Вызовы, 1: Заказы
 
   @override
   Widget build(BuildContext context) {
@@ -25,34 +31,34 @@ class _WaiterPageState extends State<WaiterPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Waiter Panel"),
+        title: const Text("Панель официанта"),
         actions: [
-          TextButton(
+          ShadcnButton(
+            variant: ButtonVariant.ghost,
             onPressed: () => _showClubPicker(context, app),
-            child: Text(selectedClub!.name, style: const TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold)),
+            child: Row(
+              children: [
+                Text(selectedClub!.name, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
+              ],
+            ),
           ),
         ],
       ),
-      body: DefaultTabController(
-        length: 2,
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const TabBar(
-              indicatorColor: Colors.purpleAccent,
-              labelColor: Colors.purpleAccent,
-              unselectedLabelColor: Colors.grey,
-              tabs: [
-                Tab(text: "Вызовы", icon: Icon(Icons.notifications_active)),
-                Tab(text: "Заказы", icon: Icon(Icons.receipt_long)),
-              ],
+            ShadcnTabs(
+              tabs: const ["Вызовы", "Заказы"],
+              selectedIndex: _activeTab,
+              onTabChanged: (i) => setState(() => _activeTab = i),
             ),
+            const SizedBox(height: 24),
             Expanded(
-              child: TabBarView(
-                children: [
-                  _buildCallsList(clubCalls),
-                  _buildOrdersList(clubOrders),
-                ],
-              ),
+              child: _activeTab == 0 
+                ? _buildCallsList(clubCalls) 
+                : _buildOrdersList(clubOrders, app),
             ),
           ],
         ),
@@ -63,12 +69,14 @@ class _WaiterPageState extends State<WaiterPage> {
   void _showClubPicker(BuildContext context, AppProvider app) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (context) => ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 20),
         children: app.clubs.map((c) => ListTile(
           title: Text(c.name, style: const TextStyle(color: Colors.white)),
+          selected: selectedClub?.id == c.id,
           onTap: () {
             setState(() => selectedClub = c);
             Navigator.pop(context);
@@ -79,69 +87,85 @@ class _WaiterPageState extends State<WaiterPage> {
   }
 
   Widget _buildCallsList(List<dynamic> calls) {
-    if (calls.isEmpty) return const Center(child: Text("Вызовов нет", style: TextStyle(color: Colors.grey)));
+    if (calls.isEmpty) return const Center(child: Text("Вызовов нет", style: TextStyle(color: AppColors.mutedForeground)));
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
       itemCount: calls.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final call = calls[index];
-        return Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.red.withOpacity(0.3)),
-          ),
-          child: ListTile(
-            leading: const CircleAvatar(backgroundColor: Colors.red, child: Icon(Icons.priority_high, color: Colors.white)),
-            title: Text("Стол ${call.tableNumber}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            subtitle: Text("Вызван в ${call.createdAt.hour}:${call.createdAt.minute}", style: const TextStyle(color: Colors.grey)),
-            trailing: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white10),
-              onPressed: () {
-                context.read<AppProvider>().resolveWaiterCall(selectedClub!.id, call.id);
-              },
-              child: const Text("Ок", style: TextStyle(color: Colors.greenAccent)),
-            ),
+        return ShadcnCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: AppColors.destructive.withOpacity(0.1), shape: BoxShape.circle),
+                child: const Icon(Icons.notifications_active, color: AppColors.destructive, size: 20),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Стол ${call.tableNumber}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+                    Text("Вызван в ${call.createdAt.hour}:${call.createdAt.minute}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                  ],
+                ),
+              ),
+              ShadcnButton(
+                size: ButtonSize.sm,
+                onPressed: () {
+                  context.read<AppProvider>().resolveWaiterCall(selectedClub!.id, call.id);
+                },
+                child: const Text("Принято"),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildOrdersList(List<dynamic> orders) {
-    if (orders.isEmpty) return const Center(child: Text("Заказов нет", style: TextStyle(color: Colors.grey)));
-    final app = context.read<AppProvider>();
+  Widget _buildOrdersList(List<dynamic> orders, AppProvider app) {
+    if (orders.isEmpty) return const Center(child: Text("Заказов нет", style: TextStyle(color: AppColors.mutedForeground)));
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
       itemCount: orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final order = orders[index];
         final isReady = order.status == 'ready';
 
-        return Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: ListTile(
-            title: Text(order.itemName, style: const TextStyle(color: Colors.white)),
-            subtitle: Text("Стол ${order.tableNumber} • ${order.status}", style: TextStyle(color: isReady ? Colors.greenAccent : Colors.orangeAccent)),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text("${order.price} ₸", style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold)),
-                const SizedBox(width: 8),
-                Switch(
-                  value: isReady,
-                  activeColor: Colors.greenAccent,
-                  onChanged: (val) {
-                    app.updateOrderStatus(selectedClub!.id, order.id, val ? 'ready' : 'pending');
-                  },
+        return ShadcnCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(order.itemName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text("Стол ${order.tableNumber}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ShadcnBadge(
+                    color: isReady ? AppColors.success : Colors.orange,
+                    child: Text(isReady ? "ГОТОВО" : "ГОТОВИТСЯ"),
+                  ),
+                  const SizedBox(height: 8),
+                  Switch(
+                    value: isReady,
+                    activeColor: AppColors.success,
+                    onChanged: (val) {
+                      app.updateOrderStatus(selectedClub!.id, order.id, val ? 'ready' : 'pending');
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },
