@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/booking.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/shadcn/card.dart';
 import '../widgets/shadcn/badge.dart';
 import '../widgets/shadcn/tabs.dart';
+import 'receipt_page.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -54,19 +56,37 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _buildBookingsList(List<dynamic> bookings, AppProvider app) {
-    if (bookings.isEmpty)
+    if (bookings.isEmpty) {
       return const Center(
-          child: Text("Нет истории броней",
-              style: TextStyle(color: AppColors.mutedForeground)));
+        child: Text(
+          "Нет истории броней",
+          style: TextStyle(color: AppColors.mutedForeground),
+        ),
+      );
+    }
     return ListView.separated(
       itemCount: bookings.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final b = bookings[index];
-        final club = app.clubs
-            .firstWhere((c) => c.id == b.clubId, orElse: () => app.clubs.first);
+        final b = bookings[index] as Booking;
+        final club = app.clubs.firstWhere(
+          (c) => c.id == b.clubId,
+          orElse: () => app.clubs.first,
+        );
+        final orders = (app.orders[b.clubId] ?? [])
+            .where((o) => o.bookingId == b.id)
+            .toList();
+        final hasOrders = orders.isNotEmpty;
+        final allPaid = hasOrders && orders.every((o) => o.isPaid);
+
         return ShadcnCard(
           padding: const EdgeInsets.all(16),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ReceiptPage(booking: b, clubName: club.name),
+            ),
+          ),
           child: Row(
             children: [
               const Icon(Icons.event_seat, color: AppColors.primary),
@@ -75,13 +95,31 @@ class _HistoryPageState extends State<HistoryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(club.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, color: Colors.white)),
                     Text(
-                        "Стол ${b.tableNumber} • ${b.startTime.toString().split(' ')[0]}",
-                        style: const TextStyle(
-                            fontSize: 12, color: AppColors.mutedForeground)),
+                      club.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      "Стол ${b.tableNumber} • ${b.startTime.toString().split(' ')[0]}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.mutedForeground,
+                      ),
+                    ),
+                    if (hasOrders) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        allPaid ? "Чек оплачен" : "Чек открыт",
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: allPaid ? AppColors.success : Colors.orange,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -91,6 +129,12 @@ class _HistoryPageState extends State<HistoryPage> {
                     ? AppColors.success
                     : AppColors.mutedForeground,
                 child: Text(b.status.toUpperCase()),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right,
+                color: AppColors.mutedForeground,
+                size: 20,
               ),
             ],
           ),
