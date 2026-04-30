@@ -113,27 +113,6 @@ class _AdminPageState extends State<AdminPage> {
             ),
             const SizedBox(height: 24),
             _buildListSection(
-                "Последние заказы",
-                clubOrders.reversed
-                    .take(5)
-                    .map((o) => ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(o.itemName,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500)),
-                          subtitle: Text("Стол ${o.tableNumber}",
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.mutedForeground)),
-                          trailing: Text("${o.price} ₸",
-                              style: const TextStyle(
-                                  color: AppColors.success,
-                                  fontWeight: FontWeight.bold)),
-                        ))
-                    .toList()),
-            const SizedBox(height: 24),
-            _buildListSection(
                 "Бронирования",
                 clubBookings
                     .map((b) => ListTile(
