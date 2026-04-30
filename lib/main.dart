@@ -13,12 +13,22 @@ import 'screens/visitor_page.dart';
 import 'screens/main_shell.dart';
 import 'screens/qr_menu_page.dart';
 
+const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const String _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  if (_supabaseUrl.isEmpty || _supabaseAnonKey.isEmpty) {
+    throw StateError(
+      'SUPABASE_URL and SUPABASE_ANON_KEY must be provided via --dart-define '
+      'or --dart-define-from-file=.env. See .env.example.',
+    );
+  }
+
   await Supabase.initialize(
-    url: 'https://oawtartmkecoboyjcmqb.supabase.co',
-    anonKey: 'sb_publishable_9ZoVxCDiuhss7rEAo92BXg_ytz161sb',
+    url: _supabaseUrl,
+    anonKey: _supabaseAnonKey,
   );
 
   runApp(

@@ -1,13 +1,25 @@
-from fastapi import FastAPI, Request
+import os
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from supabase import create_client, Client
+from supabase import Client, create_client
 import uvicorn
 
-app = FastAPI()
+load_dotenv()
 
-SUPABASE_URL = "https://oawtartmkecoboyjcmqb.supabase.co"
-SUPABASE_KEY = "sb_publishable_9ZoVxCDiuhss7rEAo92BXg_ytz161sb"
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("SUPABASE_KEY")
+
+if not SUPABASE_URL or not SUPABASE_KEY:
+    raise RuntimeError(
+        "SUPABASE_URL and SUPABASE_ANON_KEY must be set in environment or .env file. "
+        "See .env.example."
+    )
+
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+app = FastAPI(title="Watch The Party — QR Menu")
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -45,24 +57,22 @@ HTML_TEMPLATE = """
 </html>
 """
 
+
 @app.get("/menu/{club_id}", response_class=HTMLResponse)
 async def get_menu(club_id: str):
-    # Fetch club info
     club_res = supabase.table("clubs").select("*").eq("id", club_id).single().execute()
     club = club_res.data
-    
-    # Fetch menu items
+    if not club:
+        raise HTTPException(status_code=404, detail="Club not found")
+
     menu_res = supabase.table("menu_items").select("*").eq("club_id", club_id).execute()
-    items = menu_res.data
-    
-    # Group by category
-    categories = {}
+    items = menu_res.data or []
+
+    categories: dict[str, list[dict]] = {}
     for item in items:
         cat = item.get("category", "Другое")
-        if cat not in categories:
-            categories[cat] = []
-        categories[cat].append(item)
-    
+        categories.setdefault(cat, []).append(item)
+
     content = ""
     for cat, cat_items in categories.items():
         content += f'<div class="category-title">{cat}</div>'
@@ -76,11 +86,14 @@ async def get_menu(club_id: str):
                 <div class="item-price">{item["price"]} ₸</div>
             </div>
             '''
-            
+
     if not items:
         content = '<p style="text-align: center; color: #475569; margin-top: 40px;">Меню пока пусто</p>'
-        
+
     return HTML_TEMPLATE.format(club_name=club["name"], menu_content=content)
 
+
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    host = os.environ.get("MENU_SERVICE_HOST", "0.0.0.0")
+    port = int(os.environ.get("MENU_SERVICE_PORT", "8000"))
+    uvicorn.run(app, host=host, port=port)
