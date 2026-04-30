@@ -299,6 +299,30 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Mark every order tied to [bookingId] as paid. Card details are accepted
+  /// only for UI plausibility — nothing is sent anywhere.
+  Future<void> payBooking(String clubId, String bookingId) async {
+    await supabase
+        .from('orders')
+        .update({'payment_status': 'paid'}).eq('booking_id', bookingId);
+    await fetchOrders(clubId);
+    notifyListeners();
+  }
+
+  /// Admin: change role for a staff profile.
+  Future<void> updateProfileRole(String profileId, String role) async {
+    await supabase.from('profiles').update({'role': role}).eq('id', profileId);
+    await fetchAllProfiles();
+  }
+
+  /// Admin: bind a staff profile (waiter/admin) to a specific club.
+  Future<void> updateProfileClub(String profileId, String? clubId) async {
+    await supabase
+        .from('profiles')
+        .update({'club_id': clubId}).eq('id', profileId);
+    await fetchAllProfiles();
+  }
+
   double getAverageRating(String clubId) {
     final clubReviews = reviews[clubId] ?? [];
     if (clubReviews.isEmpty) return 0.0;

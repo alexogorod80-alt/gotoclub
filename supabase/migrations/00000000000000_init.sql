@@ -14,6 +14,7 @@ create table if not exists public.profiles (
     role text not null default 'visitor' check (role in ('visitor', 'waiter', 'admin')),
     first_name text,
     last_name text,
+    club_id uuid references public.clubs(id) on delete set null,
     favorite_clubs text[] not null default '{}',
     favorite_menu_items text[] not null default '{}',
     created_at timestamptz not null default now()
