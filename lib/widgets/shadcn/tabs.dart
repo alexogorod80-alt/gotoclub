@@ -32,13 +32,15 @@ class ShadcnTabs extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isSelected ? AppColors.card : Colors.transparent,
                   borderRadius: BorderRadius.circular(6),
-                  boxShadow: isSelected ? [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    )
-                  ] : null,
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          )
+                        ]
+                      : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -46,7 +48,8 @@ class ShadcnTabs extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.mutedForeground,
+                    color:
+                        isSelected ? Colors.white : AppColors.mutedForeground,
                   ),
                 ),
               ),

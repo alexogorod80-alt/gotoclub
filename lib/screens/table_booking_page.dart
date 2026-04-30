@@ -37,7 +37,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("${widget.club.name} - ${widget.isWaiter ? "Официант" : "Посетитель"}"),
+        title: Text(
+            "${widget.club.name} - ${widget.isWaiter ? "Официант" : "Посетитель"}"),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
           child: Padding(
@@ -48,8 +49,12 @@ class _TableBookingPageState extends State<TableBookingPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Загрузка клуба: $loadPercent%", style: const TextStyle(fontSize: 14, color: Colors.white70)),
-                    Text("Свободно: $freeTables / $totalTables", style: const TextStyle(fontSize: 14, color: Colors.white70)),
+                    Text("Загрузка клуба: $loadPercent%",
+                        style: const TextStyle(
+                            fontSize: 14, color: Colors.white70)),
+                    Text("Свободно: $freeTables / $totalTables",
+                        style: const TextStyle(
+                            fontSize: 14, color: Colors.white70)),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -58,7 +63,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
                   child: LinearProgressIndicator(
                     value: loadPercent / 100,
                     backgroundColor: Colors.grey[800],
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.purpleAccent),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                        Colors.purpleAccent),
                     minHeight: 6,
                   ),
                 ),
@@ -83,7 +89,11 @@ class _TableBookingPageState extends State<TableBookingPage> {
 
             Color tableColor;
             if (widget.isWaiter) {
-              tableColor = hasOrder ? Colors.red : isBooked ? Colors.orange : Colors.green;
+              tableColor = hasOrder
+                  ? Colors.red
+                  : isBooked
+                      ? Colors.orange
+                      : Colors.green;
             } else {
               tableColor = isBooked ? Colors.orange : Colors.green;
             }
@@ -100,7 +110,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
                     if (!isBooked) {
                       app.bookTable(widget.club.name, tableNumber);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Стол $tableNumber забронирован")),
+                        SnackBar(
+                            content: Text("Стол $tableNumber забронирован")),
                       );
                     } else {
                       _showCancelBookingDialog(context, tableNumber);
@@ -110,7 +121,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
                 child: Center(
                   child: Text(
                     "Стол $tableNumber",
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -129,7 +141,9 @@ class _TableBookingPageState extends State<TableBookingPage> {
         title: const Text("Отмена брони"),
         content: Text("Хотите снять бронь со стола $tableNumber?"),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Отмена")),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Отмена")),
           TextButton(
             onPressed: () {
               app.cancelBooking(widget.club.name, tableNumber);
@@ -148,10 +162,12 @@ class _TableBookingPageState extends State<TableBookingPage> {
   void _showTableOrders(BuildContext context, int tableNumber) {
     final app = context.read<AppProvider>();
     final orders = app.getOrdersByTable(widget.club.name, tableNumber);
-    final bookedTable = app.getClubData(widget.club.name)['bookingsList']
+    final bookedTable = app
+        .getClubData(widget.club.name)['bookingsList']
         .firstWhere((b) => b['table'] == tableNumber, orElse: () => null);
 
-    DateTime? bookedAt = bookedTable != null ? DateTime.parse(bookedTable['time']) : null;
+    DateTime? bookedAt =
+        bookedTable != null ? DateTime.parse(bookedTable['time']) : null;
 
     showModalBottomSheet(
       context: context,
@@ -166,25 +182,30 @@ class _TableBookingPageState extends State<TableBookingPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text("Стол $tableNumber", style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text("Стол $tableNumber",
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               if (bookedAt != null)
-                BookingTimer(bookedAt: bookedAt, duration: const Duration(hours: 1)),
+                BookingTimer(
+                    bookedAt: bookedAt, duration: const Duration(hours: 1)),
               const SizedBox(height: 12),
               ...orders.map((o) => Card(
-                color: Colors.white,
-                elevation: 3,
-                child: ListTile(
-                  leading: const Icon(Icons.local_bar, color: Colors.purple),
-                  title: Text("${o['drink']}"),
-                  trailing: Text("${o['price']} ₸"),
-                ),
-              )),
+                    color: Colors.white,
+                    elevation: 3,
+                    child: ListTile(
+                      leading:
+                          const Icon(Icons.local_bar, color: Colors.purple),
+                      title: Text("${o['drink']}"),
+                      trailing: Text("${o['price']} ₸"),
+                    ),
+                  )),
               const SizedBox(height: 12),
               if (orders.isNotEmpty)
                 Text(
                   "Итого: ${app.getTableTotal(widget.club.name, tableNumber)} ₸",
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               const SizedBox(height: 16),
             ],
@@ -200,7 +221,8 @@ class BookingTimer extends StatefulWidget {
   final DateTime bookedAt;
   final Duration duration;
 
-  const BookingTimer({super.key, required this.bookedAt, required this.duration});
+  const BookingTimer(
+      {super.key, required this.bookedAt, required this.duration});
 
   @override
   State<BookingTimer> createState() => _BookingTimerState();
@@ -216,9 +238,11 @@ class _BookingTimerState extends State<BookingTimer> {
     timeLeft = widget.duration - DateTime.now().difference(widget.bookedAt);
 
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final newTimeLeft = widget.duration - DateTime.now().difference(widget.bookedAt);
+      final newTimeLeft =
+          widget.duration - DateTime.now().difference(widget.bookedAt);
       if (newTimeLeft.isNegative) timer?.cancel();
-      setState(() => timeLeft = newTimeLeft.isNegative ? Duration.zero : newTimeLeft);
+      setState(() =>
+          timeLeft = newTimeLeft.isNegative ? Duration.zero : newTimeLeft);
     });
   }
 

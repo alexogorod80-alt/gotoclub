@@ -22,8 +22,9 @@ class _AdminPageState extends State<AdminPage> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    if (app.clubs.isEmpty) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    
+    if (app.clubs.isEmpty)
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+
     if (selectedClub == null) {
       selectedClub = app.clubs.first;
       _currentLoad = selectedClub!.loadPercent.toDouble();
@@ -60,7 +61,9 @@ class _AdminPageState extends State<AdminPage> {
             onPressed: () => _showClubPicker(context, app),
             child: Row(
               children: [
-                Text(selectedClub!.name, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                Text(selectedClub!.name,
+                    style: const TextStyle(
+                        color: AppColors.primary, fontWeight: FontWeight.bold)),
                 const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
               ],
             ),
@@ -74,9 +77,11 @@ class _AdminPageState extends State<AdminPage> {
           children: [
             Row(
               children: [
-                _buildKpiCard("Доход", "${totalIncome} ₸", AppColors.success, Icons.payments),
+                _buildKpiCard("Доход", "${totalIncome} ₸", AppColors.success,
+                    Icons.payments),
                 const SizedBox(width: 12),
-                _buildKpiCard("Рейтинг", avgRating.toStringAsFixed(1), Colors.orange, Icons.star),
+                _buildKpiCard("Рейтинг", avgRating.toStringAsFixed(1),
+                    Colors.orange, Icons.star),
               ],
             ),
             const SizedBox(height: 24),
@@ -98,34 +103,87 @@ class _AdminPageState extends State<AdminPage> {
                       app.updateClubLoad(selectedClub!.id, val.toInt());
                     },
                   ),
-                  Text("${_currentLoad.toInt()}%", style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
+                  Text("${_currentLoad.toInt()}%",
+                      style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white)),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            _buildListSection("Последние заказы", clubOrders.reversed.take(5).map((o) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(o.itemName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-              subtitle: Text("Стол ${o.tableNumber}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
-              trailing: Text("${o.price} ₸", style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold)),
-            )).toList()),
+            _buildListSection(
+                "Последние заказы",
+                clubOrders.reversed
+                    .take(5)
+                    .map((o) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(o.itemName,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500)),
+                          subtitle: Text("Стол ${o.tableNumber}",
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.mutedForeground)),
+                          trailing: Text("${o.price} ₸",
+                              style: const TextStyle(
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.bold)),
+                        ))
+                    .toList()),
             const SizedBox(height: 24),
-            _buildListSection("Бронирования", clubBookings.map((b) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(b.visitorName ?? "Аноним", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-              subtitle: Text("Стол ${b.tableNumber}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
-              trailing: ShadcnBadge(outline: true, child: Text("${b.startTime.hour}:${b.startTime.minute}")),
-            )).toList()),
+            _buildListSection(
+                "Бронирования",
+                clubBookings
+                    .map((b) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(b.visitorName ?? "Аноним",
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500)),
+                          subtitle: Text("Стол ${b.tableNumber}",
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.mutedForeground)),
+                          trailing: ShadcnBadge(
+                              outline: true,
+                              child: Text(
+                                  "${b.startTime.hour}:${b.startTime.minute}")),
+                        ))
+                    .toList()),
             const SizedBox(height: 24),
-            _buildListSection("Персонал", app.allProfiles.where((p) => p.role != 'visitor').map((p) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: p.role == 'admin' ? Colors.orangeAccent.withOpacity(0.2) : Colors.tealAccent.withOpacity(0.2),
-                child: Icon(p.role == 'admin' ? Icons.admin_panel_settings : Icons.person, color: p.role == 'admin' ? Colors.orangeAccent : Colors.tealAccent, size: 20),
-              ),
-              title: Text("${p.firstName ?? ""} ${p.lastName ?? ""}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-              subtitle: Text(p.role.toUpperCase(), style: const TextStyle(fontSize: 10, letterSpacing: 1, color: AppColors.mutedForeground)),
-            )).toList()),
+            _buildListSection(
+                "Персонал",
+                app.allProfiles
+                    .where((p) => p.role != 'visitor')
+                    .map((p) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            backgroundColor: p.role == 'admin'
+                                ? Colors.orangeAccent.withOpacity(0.2)
+                                : Colors.tealAccent.withOpacity(0.2),
+                            child: Icon(
+                                p.role == 'admin'
+                                    ? Icons.admin_panel_settings
+                                    : Icons.person,
+                                color: p.role == 'admin'
+                                    ? Colors.orangeAccent
+                                    : Colors.tealAccent,
+                                size: 20),
+                          ),
+                          title: Text(
+                              "${p.firstName ?? ""} ${p.lastName ?? ""}",
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500)),
+                          subtitle: Text(p.role.toUpperCase(),
+                              style: const TextStyle(
+                                  fontSize: 10,
+                                  letterSpacing: 1,
+                                  color: AppColors.mutedForeground)),
+                        ))
+                    .toList()),
           ],
         ),
       ),
@@ -141,8 +199,14 @@ class _AdminPageState extends State<AdminPage> {
           children: [
             Icon(icon, color: color, size: 20),
             const SizedBox(height: 12),
-            Text(title, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12)),
-            Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+            Text(title,
+                style: const TextStyle(
+                    color: AppColors.mutedForeground, fontSize: 12)),
+            Text(value,
+                style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white)),
           ],
         ),
       ),
@@ -153,13 +217,21 @@ class _AdminPageState extends State<AdminPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        Text(title,
+            style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white)),
         const SizedBox(height: 12),
         ShadcnCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: items.isEmpty 
-            ? const Padding(padding: EdgeInsets.all(16), child: Center(child: Text("Нет данных", style: TextStyle(color: AppColors.mutedForeground))))
-            : Column(children: items),
+          child: items.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(
+                      child: Text("Нет данных",
+                          style: TextStyle(color: AppColors.mutedForeground))))
+              : Column(children: items),
         ),
       ],
     );
@@ -169,20 +241,24 @@ class _AdminPageState extends State<AdminPage> {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (context) => ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 20),
-        children: app.clubs.map((c) => ListTile(
-          title: Text(c.name, style: const TextStyle(color: Colors.white)),
-          onTap: () {
-            setState(() {
-              selectedClub = c;
-              _currentLoad = c.loadPercent.toDouble();
-            });
-            Navigator.pop(context);
-          },
-        )).toList(),
+        children: app.clubs
+            .map((c) => ListTile(
+                  title:
+                      Text(c.name, style: const TextStyle(color: Colors.white)),
+                  onTap: () {
+                    setState(() {
+                      selectedClub = c;
+                      _currentLoad = c.loadPercent.toDouble();
+                    });
+                    Navigator.pop(context);
+                  },
+                ))
+            .toList(),
       ),
     );
   }

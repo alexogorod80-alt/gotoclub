@@ -16,7 +16,7 @@ class ShadcnBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = color ?? AppColors.primary;
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(

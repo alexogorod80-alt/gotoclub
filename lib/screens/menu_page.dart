@@ -12,7 +12,8 @@ class MenuPage extends StatefulWidget {
   State<MenuPage> createState() => _MenuPageState();
 }
 
-class _MenuPageState extends State<MenuPage> with SingleTickerProviderStateMixin {
+class _MenuPageState extends State<MenuPage>
+    with SingleTickerProviderStateMixin {
   late TabController _tab;
 
   @override
@@ -78,7 +79,8 @@ class _MenuPageState extends State<MenuPage> with SingleTickerProviderStateMixin
                 padding: const EdgeInsets.all(4.0),
                 child: Column(
                   children: [
-                    Text(item.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(item.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
                     Text("${item.price} ₸"),
                     ElevatedButton(
                       onPressed: () => _selectTable(context, app, item),
@@ -131,7 +133,8 @@ class _MenuPageState extends State<MenuPage> with SingleTickerProviderStateMixin
                 child: Center(
                   child: Text(
                     "Стол $table",
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

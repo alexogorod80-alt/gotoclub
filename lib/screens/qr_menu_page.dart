@@ -11,7 +11,8 @@ class QrMenuPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final club = app.clubs.firstWhere((c) => c.id == clubId, orElse: () => app.clubs.first);
+    final club = app.clubs
+        .firstWhere((c) => c.id == clubId, orElse: () => app.clubs.first);
     final menuItems = app.menus[clubId] ?? [];
 
     return Scaffold(
@@ -23,14 +24,16 @@ class QrMenuPage extends StatelessWidget {
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(club.name),
-              background: club.imageUrl != null 
-                ? Image.network(club.imageUrl!, fit: BoxFit.cover)
-                : Container(color: AppColors.primary),
+              background: club.imageUrl != null
+                  ? Image.network(club.imageUrl!, fit: BoxFit.cover)
+                  : Container(color: AppColors.primary),
             ),
           ),
           if (menuItems.isEmpty)
             const SliverFillRemaining(
-              child: Center(child: Text("Меню пусто", style: TextStyle(color: AppColors.mutedForeground))),
+              child: Center(
+                  child: Text("Меню пусто",
+                      style: TextStyle(color: AppColors.mutedForeground))),
             )
           else
             SliverPadding(
@@ -49,11 +52,20 @@ class QrMenuPage extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(item.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-                                Text(item.category, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                                Text(item.name,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white)),
+                                Text(item.category,
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.mutedForeground)),
                               ],
                             ),
-                            Text("${item.price} ₸", style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                            Text("${item.price} ₸",
+                                style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),

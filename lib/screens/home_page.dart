@@ -21,7 +21,10 @@ class HomePage extends StatelessWidget {
             children: [
               const Text(
                 "Добро пожаловать!",
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -34,7 +37,8 @@ class HomePage extends StatelessWidget {
                 title: "🕺 Посетитель",
                 description: "Просмотр меню, бронирование и заказ",
                 colors: [Colors.purpleAccent, Colors.deepPurple],
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VisitorPage())),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const VisitorPage())),
               ),
               const SizedBox(height: 20),
               _buildRoleCard(
@@ -42,7 +46,8 @@ class HomePage extends StatelessWidget {
                 title: "📈 Администратор",
                 description: "Управление клубом и аналитика",
                 colors: [Colors.orangeAccent, Colors.deepOrange],
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPage())),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const AdminPage())),
               ),
               const SizedBox(height: 20),
               _buildRoleCard(
@@ -50,7 +55,8 @@ class HomePage extends StatelessWidget {
                 title: "🍾 Официант",
                 description: "Прием заказов и обслуживание столов",
                 colors: [Colors.tealAccent, Colors.teal],
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WaiterPage())),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const WaiterPage())),
               ),
             ],
           ),
@@ -92,9 +98,15 @@ class HomePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white)),
                   const SizedBox(height: 4),
-                  Text(description, style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.8))),
+                  Text(description,
+                      style: TextStyle(
+                          fontSize: 14, color: Colors.white.withOpacity(0.8))),
                 ],
               ),
             ),

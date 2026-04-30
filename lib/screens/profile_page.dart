@@ -44,14 +44,16 @@ class ProfilePage extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.email, color: Colors.purpleAccent),
+                    leading:
+                        const Icon(Icons.email, color: Colors.purpleAccent),
                     title: const Text("Email",
                         style: TextStyle(color: Colors.grey)),
                     subtitle: Text(profile?.email ?? "—",
                         style: const TextStyle(color: Colors.white)),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.badge, color: Colors.purpleAccent),
+                    leading:
+                        const Icon(Icons.badge, color: Colors.purpleAccent),
                     title: const Text("Роль",
                         style: TextStyle(color: Colors.grey)),
                     subtitle: Text(profile?.role ?? "—",

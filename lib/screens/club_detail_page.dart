@@ -30,7 +30,8 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(widget.club.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(widget.club.name,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -49,20 +50,27 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
                       color: AppColors.primary.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.nightlife, size: 48, color: AppColors.primary),
+                    child: const Icon(Icons.nightlife,
+                        size: 48, color: AppColors.primary),
                   ),
                   const SizedBox(height: 20),
                   Text(
                     widget.club.name,
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
+                    style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.location_on_rounded, size: 14, color: AppColors.mutedForeground),
+                      const Icon(Icons.location_on_rounded,
+                          size: 14, color: AppColors.mutedForeground),
                       const SizedBox(width: 4),
-                      Text(widget.club.address ?? "Адрес не указан", style: const TextStyle(color: AppColors.mutedForeground)),
+                      Text(widget.club.address ?? "Адрес не указан",
+                          style: const TextStyle(
+                              color: AppColors.mutedForeground)),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -71,7 +79,8 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
                     children: [
                       _buildStatItem("5.0", "РЕЙТИНГ", Colors.orange),
                       Container(width: 1, height: 30, color: AppColors.border),
-                      _buildStatItem("${widget.club.loadPercent}%", "ЗАГРУЗКА", AppColors.success),
+                      _buildStatItem("${widget.club.loadPercent}%", "ЗАГРУЗКА",
+                          AppColors.success),
                     ],
                   ),
                 ],
@@ -113,9 +122,18 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
   Widget _buildStatItem(String value, String label, Color color) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
+        Text(value,
+            style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                color: Colors.white)),
         const SizedBox(height: 4),
-        Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.mutedForeground, letterSpacing: 1)),
+        Text(label,
+            style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: AppColors.mutedForeground,
+                letterSpacing: 1)),
       ],
     );
   }
@@ -125,7 +143,8 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
-          child: Text("Меню пока не заполнено", style: TextStyle(color: AppColors.mutedForeground)),
+          child: Text("Меню пока не заполнено",
+              style: TextStyle(color: AppColors.mutedForeground)),
         ),
       );
     }
@@ -136,7 +155,9 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final item = menuItems[index];
-        final isFavorite = app.currentUserProfile?.favoriteMenuItems.contains(item.id) ?? false;
+        final isFavorite =
+            app.currentUserProfile?.favoriteMenuItems.contains(item.id) ??
+                false;
 
         return ShadcnCard(
           padding: const EdgeInsets.all(16),
@@ -146,15 +167,25 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white)),
-                    Text(item.category, style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                    Text(item.name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                            color: Colors.white)),
+                    Text(item.category,
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.mutedForeground)),
                   ],
                 ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text("${item.price} ₸", style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary, fontSize: 16)),
+                  Text("${item.price} ₸",
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          fontSize: 16)),
                   const SizedBox(height: 8),
                   ShadcnButton(
                     size: ButtonSize.sm,
@@ -178,9 +209,11 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
         children: [
           _infoRow(Icons.schedule_rounded, "Часы работы", "20:00 - 06:00"),
           const SizedBox(height: 16),
-          _infoRow(Icons.check_circle_outline_rounded, "Дресс-код", widget.club.dressCode ?? "Casual"),
+          _infoRow(Icons.check_circle_outline_rounded, "Дресс-код",
+              widget.club.dressCode ?? "Casual"),
           const SizedBox(height: 16),
-          _infoRow(Icons.info_outline_rounded, "Описание", "Лучшее место для вашего отдыха с качественной музыкой и атмосферой."),
+          _infoRow(Icons.info_outline_rounded, "Описание",
+              "Лучшее место для вашего отдыха с качественной музыкой и атмосферой."),
         ],
       ),
     );
@@ -196,9 +229,15 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.mutedForeground, letterSpacing: 0.5)),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.mutedForeground,
+                      letterSpacing: 0.5)),
               const SizedBox(height: 2),
-              Text(value, style: const TextStyle(fontSize: 15, color: Colors.white)),
+              Text(value,
+                  style: const TextStyle(fontSize: 15, color: Colors.white)),
             ],
           ),
         ),
@@ -280,8 +319,14 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
-        title: const Text("ПОЗВАТЬ ОФИЦИАНТА", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.border)),
+        title: const Text("ПОЗВАТЬ ОФИЦИАНТА",
+            style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w900)),
         content: ShadcnInput(
           controller: tableController,
           label: "ВАШ НОМЕР СТОЛА",
@@ -290,8 +335,9 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context), 
-            child: const Text("ОТМЕНА", style: TextStyle(color: AppColors.mutedForeground)),
+            onPressed: () => Navigator.pop(context),
+            child: const Text("ОТМЕНА",
+                style: TextStyle(color: AppColors.mutedForeground)),
           ),
           ShadcnButton(
             size: ButtonSize.sm,
@@ -313,8 +359,14 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
-        title: Text("ЗАКАЗАТЬ: ${item.name.toUpperCase()}", style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.border)),
+        title: Text("ЗАКАЗАТЬ: ${item.name.toUpperCase()}",
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w900)),
         content: ShadcnInput(
           controller: tableController,
           label: "ВАШ НОМЕР СТОЛА",
@@ -323,13 +375,15 @@ class _ClubDetailPageState extends State<ClubDetailPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context), 
-            child: const Text("ОТМЕНА", style: TextStyle(color: AppColors.mutedForeground)),
+            onPressed: () => Navigator.pop(context),
+            child: const Text("ОТМЕНА",
+                style: TextStyle(color: AppColors.mutedForeground)),
           ),
           ShadcnButton(
             size: ButtonSize.sm,
             onPressed: () {
-              app.createOrder(widget.club.id, int.tryParse(table) ?? 1, item.name, item.price);
+              app.createOrder(widget.club.id, int.tryParse(table) ?? 1,
+                  item.name, item.price);
               Navigator.pop(context);
             },
             child: const Text("ЗАКАЗАТЬ"),

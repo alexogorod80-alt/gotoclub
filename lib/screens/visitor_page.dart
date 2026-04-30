@@ -51,7 +51,9 @@ class VisitorPage extends StatelessWidget {
             ),
             if (app.clubs.isEmpty)
               const SliverFillRemaining(
-                child: Center(child: Text("Клубы не найдены", style: TextStyle(color: AppColors.mutedForeground))),
+                child: Center(
+                    child: Text("Клубы не найдены",
+                        style: TextStyle(color: AppColors.mutedForeground))),
               )
             else
               SliverPadding(
@@ -60,7 +62,9 @@ class VisitorPage extends StatelessWidget {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final club = app.clubs[index];
-                      final isFavorite = app.currentUserProfile?.favoriteClubs.contains(club.id) ?? false;
+                      final isFavorite = app.currentUserProfile?.favoriteClubs
+                              .contains(club.id) ??
+                          false;
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),
@@ -68,7 +72,8 @@ class VisitorPage extends StatelessWidget {
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => ClubDetailPage(club: club)),
+                              MaterialPageRoute(
+                                  builder: (_) => ClubDetailPage(club: club)),
                             );
                           },
                           padding: EdgeInsets.zero,
@@ -80,23 +85,33 @@ class VisitorPage extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.all(12),
                                           decoration: BoxDecoration(
-                                            color: AppColors.primary.withOpacity(0.1),
-                                            borderRadius: BorderRadius.circular(14),
+                                            color: AppColors.primary
+                                                .withOpacity(0.1),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
                                           ),
-                                          child: const Icon(Icons.nightlife, size: 32, color: AppColors.primary),
+                                          child: const Icon(Icons.nightlife,
+                                              size: 32,
+                                              color: AppColors.primary),
                                         ),
                                         ShadcnButton(
                                           variant: ButtonVariant.ghost,
                                           size: ButtonSize.icon,
-                                          onPressed: () => app.toggleFavoriteClub(club.id),
+                                          onPressed: () =>
+                                              app.toggleFavoriteClub(club.id),
                                           child: Icon(
-                                            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                            color: isFavorite ? AppColors.destructive : AppColors.mutedForeground,
+                                            isFavorite
+                                                ? Icons.favorite_rounded
+                                                : Icons.favorite_border_rounded,
+                                            color: isFavorite
+                                                ? AppColors.destructive
+                                                : AppColors.mutedForeground,
                                           ),
                                         ),
                                       ],
@@ -104,17 +119,25 @@ class VisitorPage extends StatelessWidget {
                                     const SizedBox(height: 20),
                                     Text(
                                       club.name,
-                                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+                                      style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white),
                                     ),
                                     const SizedBox(height: 4),
                                     Row(
                                       children: [
-                                        const Icon(Icons.location_on_rounded, size: 14, color: AppColors.mutedForeground),
+                                        const Icon(Icons.location_on_rounded,
+                                            size: 14,
+                                            color: AppColors.mutedForeground),
                                         const SizedBox(width: 4),
                                         Expanded(
                                           child: Text(
                                             club.address ?? "Адрес не указан",
-                                            style: const TextStyle(fontSize: 13, color: AppColors.mutedForeground),
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                color:
+                                                    AppColors.mutedForeground),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -123,9 +146,13 @@ class VisitorPage extends StatelessWidget {
                                     const SizedBox(height: 20),
                                     Row(
                                       children: [
-                                        _buildMiniStat(Icons.star_rounded, "5.0", Colors.orange),
+                                        _buildMiniStat(Icons.star_rounded,
+                                            "5.0", Colors.orange),
                                         const SizedBox(width: 16),
-                                        _buildMiniStat(Icons.people_rounded, "${club.loadPercent}%", AppColors.success),
+                                        _buildMiniStat(
+                                            Icons.people_rounded,
+                                            "${club.loadPercent}%",
+                                            AppColors.success),
                                       ],
                                     ),
                                   ],
@@ -153,7 +180,8 @@ class VisitorPage extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           value,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+          style: const TextStyle(
+              fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
         ),
       ],
     );

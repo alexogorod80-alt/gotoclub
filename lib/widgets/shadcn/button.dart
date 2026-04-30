@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 
 enum ButtonVariant { primary, secondary, outline, ghost, destructive }
+
 enum ButtonSize { sm, md, lg, icon }
 
 class ShadcnButton extends StatelessWidget {
@@ -31,16 +32,20 @@ class ShadcnButton extends StatelessWidget {
 
   double _getHeight() {
     switch (size) {
-      case ButtonSize.sm: return 32;
-      case ButtonSize.md: return 40;
-      case ButtonSize.lg: return 48;
-      case ButtonSize.icon: return 40;
+      case ButtonSize.sm:
+        return 32;
+      case ButtonSize.md:
+        return 40;
+      case ButtonSize.lg:
+        return 48;
+      case ButtonSize.icon:
+        return 40;
     }
   }
 
   Widget _buildButton() {
     final style = _getButtonStyle();
-    
+
     if (variant == ButtonVariant.outline || variant == ButtonVariant.ghost) {
       return OutlinedButton(
         onPressed: isLoading ? null : onPressed,
@@ -113,10 +118,14 @@ class ShadcnButton extends StatelessWidget {
   EdgeInsets _getPadding() {
     if (size == ButtonSize.icon) return EdgeInsets.zero;
     switch (size) {
-      case ButtonSize.sm: return const EdgeInsets.symmetric(horizontal: 12);
-      case ButtonSize.md: return const EdgeInsets.symmetric(horizontal: 16);
-      case ButtonSize.lg: return const EdgeInsets.symmetric(horizontal: 32);
-      default: return const EdgeInsets.symmetric(horizontal: 16);
+      case ButtonSize.sm:
+        return const EdgeInsets.symmetric(horizontal: 12);
+      case ButtonSize.md:
+        return const EdgeInsets.symmetric(horizontal: 16);
+      case ButtonSize.lg:
+        return const EdgeInsets.symmetric(horizontal: 32);
+      default:
+        return const EdgeInsets.symmetric(horizontal: 16);
     }
   }
 

@@ -43,7 +43,7 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
     return clubBookings.any((booking) {
       if (booking.status != 'active') return false;
       if (booking.tableNumber != tableId) return false;
-      
+
       // Same date comparison
       return booking.startTime.year == widget.selectedTime.year &&
           booking.startTime.month == widget.selectedTime.month &&
@@ -54,7 +54,9 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
   void _confirmBooking(AppProvider app) async {
     if (_selectedTable == null) return;
 
-    final visitorName = "${app.currentUserProfile?.firstName ?? ""} ${app.currentUserProfile?.lastName ?? ""}".trim();
+    final visitorName =
+        "${app.currentUserProfile?.firstName ?? ""} ${app.currentUserProfile?.lastName ?? ""}"
+            .trim();
     final nameToUse = visitorName.isNotEmpty ? visitorName : "Guest";
 
     await app.createBooking(
@@ -76,7 +78,20 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
   }
 
   String _formatDateTime(DateTime dt) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     final month = months[dt.month - 1];
     final day = dt.day;
     final year = dt.year;
@@ -100,11 +115,15 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
           children: [
             Text(
               widget.club.name,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white),
             ),
             Text(
               _formatDateTime(widget.selectedTime),
-              style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground),
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.mutedForeground),
             ),
           ],
         ),
@@ -126,7 +145,7 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
                 final table = tables[index];
                 final isOccupied = _isTableOccupied(app, table.id);
                 final isSelected = _selectedTable?.id == table.id;
-                
+
                 return _buildTableItem(table, isOccupied, isSelected);
               },
             ),
@@ -167,7 +186,8 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10),
+          style:
+              const TextStyle(color: AppColors.mutedForeground, fontSize: 10),
         ),
       ],
     );
@@ -213,7 +233,10 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
             if (table.type == 'vip')
               const Text(
                 "VIP",
-                style: TextStyle(color: Colors.amber, fontSize: 8, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                    color: Colors.amber,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold),
               ),
           ],
         ),
@@ -241,11 +264,15 @@ class _TableSelectionPageState extends State<TableSelectionPage> {
                     children: [
                       Text(
                         "Table ${_selectedTable!.number} (${_selectedTable!.type.toUpperCase()})",
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16),
                       ),
                       Text(
                         "Deposit: ${_selectedTable!.price} ₸",
-                        style: const TextStyle(color: AppColors.mutedForeground),
+                        style:
+                            const TextStyle(color: AppColors.mutedForeground),
                       ),
                     ],
                   ),

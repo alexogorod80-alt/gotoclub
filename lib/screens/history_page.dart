@@ -21,8 +21,14 @@ class _HistoryPageState extends State<HistoryPage> {
     final app = context.watch<AppProvider>();
     final userId = app.supabase.auth.currentUser?.id;
 
-    final userBookings = app.bookings.values.expand((x) => x).where((b) => b.userId == userId).toList();
-    final userOrders = app.orders.values.expand((x) => x).where((o) => o.userId == userId).toList();
+    final userBookings = app.bookings.values
+        .expand((x) => x)
+        .where((b) => b.userId == userId)
+        .toList();
+    final userOrders = app.orders.values
+        .expand((x) => x)
+        .where((o) => o.userId == userId)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text("История")),
@@ -37,9 +43,9 @@ class _HistoryPageState extends State<HistoryPage> {
             ),
             const SizedBox(height: 24),
             Expanded(
-              child: _activeTab == 0 
-                ? _buildBookingsList(userBookings, app)
-                : _buildOrdersList(userOrders, app),
+              child: _activeTab == 0
+                  ? _buildBookingsList(userBookings, app)
+                  : _buildOrdersList(userOrders, app),
             ),
           ],
         ),
@@ -48,13 +54,17 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _buildBookingsList(List<dynamic> bookings, AppProvider app) {
-    if (bookings.isEmpty) return const Center(child: Text("Нет истории броней", style: TextStyle(color: AppColors.mutedForeground)));
+    if (bookings.isEmpty)
+      return const Center(
+          child: Text("Нет истории броней",
+              style: TextStyle(color: AppColors.mutedForeground)));
     return ListView.separated(
       itemCount: bookings.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final b = bookings[index];
-        final club = app.clubs.firstWhere((c) => c.id == b.clubId, orElse: () => app.clubs.first);
+        final club = app.clubs
+            .firstWhere((c) => c.id == b.clubId, orElse: () => app.clubs.first);
         return ShadcnCard(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -65,14 +75,21 @@ class _HistoryPageState extends State<HistoryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(club.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-                    Text("Стол ${b.tableNumber} • ${b.startTime.toString().split(' ')[0]}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                    Text(club.name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text(
+                        "Стол ${b.tableNumber} • ${b.startTime.toString().split(' ')[0]}",
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.mutedForeground)),
                   ],
                 ),
               ),
               ShadcnBadge(
                 outline: b.status != 'active',
-                color: b.status == 'active' ? AppColors.success : AppColors.mutedForeground,
+                color: b.status == 'active'
+                    ? AppColors.success
+                    : AppColors.mutedForeground,
                 child: Text(b.status.toUpperCase()),
               ),
             ],
@@ -83,13 +100,17 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _buildOrdersList(List<dynamic> orders, AppProvider app) {
-    if (orders.isEmpty) return const Center(child: Text("Нет истории заказов", style: TextStyle(color: AppColors.mutedForeground)));
+    if (orders.isEmpty)
+      return const Center(
+          child: Text("Нет истории заказов",
+              style: TextStyle(color: AppColors.mutedForeground)));
     return ListView.separated(
       itemCount: orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final o = orders[index];
-        final club = app.clubs.firstWhere((c) => c.id == o.clubId, orElse: () => app.clubs.first);
+        final club = app.clubs
+            .firstWhere((c) => c.id == o.clubId, orElse: () => app.clubs.first);
         return ShadcnCard(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -100,12 +121,18 @@ class _HistoryPageState extends State<HistoryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(o.itemName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-                    Text("${club.name} • Стол ${o.tableNumber}", style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground)),
+                    Text(o.itemName,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text("${club.name} • Стол ${o.tableNumber}",
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.mutedForeground)),
                   ],
                 ),
               ),
-              Text("${o.price} ₸", style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.success)),
+              Text("${o.price} ₸",
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, color: AppColors.success)),
             ],
           ),
         );
