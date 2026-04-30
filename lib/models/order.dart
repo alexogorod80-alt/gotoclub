@@ -7,6 +7,7 @@ class Order {
   final String itemName;
   final int price;
   final String status;
+  final String paymentStatus;
   final DateTime createdAt;
 
   Order({
@@ -18,8 +19,11 @@ class Order {
     required this.itemName,
     required this.price,
     required this.status,
+    required this.paymentStatus,
     required this.createdAt,
   });
+
+  bool get isPaid => paymentStatus == 'paid';
 
   factory Order.fromJson(Map<String, dynamic> json) => Order(
         id: json['id'],
@@ -30,6 +34,7 @@ class Order {
         itemName: json['item_name'],
         price: json['price'],
         status: json['status'] ?? 'pending',
+        paymentStatus: json['payment_status'] ?? 'unpaid',
         createdAt: DateTime.parse(json['created_at']),
       );
 }

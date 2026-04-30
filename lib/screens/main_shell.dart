@@ -45,7 +45,8 @@ class _MainShellState extends State<MainShell> {
           decoration: BoxDecoration(
             color: AppColors.surface.withOpacity(0.8),
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: AppColors.border.withOpacity(0.5), width: 1.5),
+            border: Border.all(
+                color: AppColors.border.withOpacity(0.5), width: 1.5),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -71,7 +72,9 @@ class _MainShellState extends State<MainShell> {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primary.withOpacity(0.1) : Colors.transparent,
+              color: isSelected
+                  ? AppColors.primary.withOpacity(0.1)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(

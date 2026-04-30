@@ -18,7 +18,7 @@ class ProfilePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text("Профиль")),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -44,14 +44,16 @@ class ProfilePage extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.email, color: Colors.purpleAccent),
+                    leading:
+                        const Icon(Icons.email, color: Colors.purpleAccent),
                     title: const Text("Email",
                         style: TextStyle(color: Colors.grey)),
                     subtitle: Text(profile?.email ?? "—",
                         style: const TextStyle(color: Colors.white)),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.badge, color: Colors.purpleAccent),
+                    leading:
+                        const Icon(Icons.badge, color: Colors.purpleAccent),
                     title: const Text("Роль",
                         style: TextStyle(color: Colors.grey)),
                     subtitle: Text(profile?.role ?? "—",

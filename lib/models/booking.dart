@@ -26,7 +26,8 @@ class Booking {
         tableNumber: json['table_number'],
         visitorName: json['visitor_name'],
         startTime: DateTime.parse(json['start_time']),
-        endTime: json['end_time'] != null ? DateTime.parse(json['end_time']) : null,
+        endTime:
+            json['end_time'] != null ? DateTime.parse(json['end_time']) : null,
         status: json['status'] ?? 'active',
       );
 }

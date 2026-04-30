@@ -34,7 +34,10 @@ class _AuthPageState extends State<AuthPage> {
               const SizedBox(height: 16),
               const Text(
                 "Watch The Party",
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: -1),
+                style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -1),
               ),
               const SizedBox(height: 8),
               Text(
@@ -83,8 +86,11 @@ class _AuthPageState extends State<AuthPage> {
                     TextButton(
                       onPressed: () => setState(() => _isLogin = !_isLogin),
                       child: Text(
-                        _isLogin ? "Нет аккаунта? Создать" : "Уже есть аккаунт? Войти",
-                        style: const TextStyle(color: AppColors.mutedForeground),
+                        _isLogin
+                            ? "Нет аккаунта? Создать"
+                            : "Уже есть аккаунт? Войти",
+                        style:
+                            const TextStyle(color: AppColors.mutedForeground),
                       ),
                     ),
                   ],
@@ -105,7 +111,7 @@ class _AuthPageState extends State<AuthPage> {
         await app.signIn(_emailController.text, _passwordController.text);
       } else {
         await app.signUp(
-          _emailController.text, 
+          _emailController.text,
           _passwordController.text,
           _firstNameController.text,
           _lastNameController.text,
@@ -115,7 +121,9 @@ class _AuthPageState extends State<AuthPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: AppColors.destructive),
+          SnackBar(
+              content: Text(e.toString()),
+              backgroundColor: AppColors.destructive),
         );
       }
     } finally {

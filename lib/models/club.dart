@@ -21,9 +21,12 @@ class Club {
 
   factory Club.fromJson(Map<String, dynamic> json) {
     final tableConfig = json['table_config'] as Map<String, dynamic>?;
-    final tablesData = tableConfig != null ? tableConfig['tables'] as List? : null;
+    final tablesData =
+        tableConfig != null ? tableConfig['tables'] as List? : null;
     final List<TableInfo> tablesList = tablesData != null
-        ? tablesData.map((e) => TableInfo.fromJson(e as Map<String, dynamic>)).toList()
+        ? tablesData
+            .map((e) => TableInfo.fromJson(e as Map<String, dynamic>))
+            .toList()
         : [];
 
     return Club(
