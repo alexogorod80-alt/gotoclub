@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/club.dart';
+import '../models/order.dart' as wm;
 import '../theme/app_colors.dart';
 import '../widgets/shadcn/card.dart';
+import '../widgets/shadcn/badge.dart';
 import '../widgets/shadcn/button.dart';
+import '../widgets/shadcn/tabs.dart';
 
 class WaiterPage extends StatefulWidget {
   const WaiterPage({super.key});
@@ -14,7 +17,7 @@ class WaiterPage extends StatefulWidget {
 }
 
 class _WaiterPageState extends State<WaiterPage> {
-  Club? selectedClub;
+  int _activeTab = 0; // 0: Вызовы, 1: Активные заказы
 
   @override
   Widget build(BuildContext context) {
@@ -23,67 +26,80 @@ class _WaiterPageState extends State<WaiterPage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    selectedClub ??= app.clubs.first;
+    final assignedClubId = app.currentUserProfile?.clubId;
+    Club? club;
+    if (assignedClubId != null) {
+      try {
+        club = app.clubs.firstWhere((c) => c.id == assignedClubId);
+      } catch (_) {
+        club = null;
+      }
+    }
 
-    final clubCalls = app.waiterCalls[selectedClub!.id] ?? [];
+    if (club == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("Панель официанта")),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              "Вы не привязаны к заведению. Обратитесь к администратору.",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.mutedForeground, fontSize: 14),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final clubCalls = app.waiterCalls[club.id] ?? [];
+    final activeOrders = (app.orders[club.id] ?? [])
+        .where((o) => o.status != 'served' && o.status != 'cancelled')
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text("Панель официанта"),
         actions: [
-          ShadcnButton(
-            variant: ButtonVariant.ghost,
-            onPressed: () => _showClubPicker(context, app),
-            child: Row(
-              children: [
-                Text(
-                  selectedClub!.name,
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text(
+                club.name,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
                 ),
-                const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
-              ],
+              ),
             ),
           ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: _buildCallsList(clubCalls),
+        child: Column(
+          children: [
+            ShadcnTabs(
+              tabs: [
+                "Вызовы (${clubCalls.length})",
+                "Активные заказы (${activeOrders.length})",
+              ],
+              selectedIndex: _activeTab,
+              onTabChanged: (i) => setState(() => _activeTab = i),
+            ),
+            const SizedBox(height: 24),
+            Expanded(
+              child: _activeTab == 0
+                  ? _buildCallsList(clubCalls, club.id)
+                  : _buildActiveOrdersList(activeOrders, club.id, app),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  void _showClubPicker(BuildContext context, AppProvider app) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        children: app.clubs
-            .map(
-              (c) => ListTile(
-                title:
-                    Text(c.name, style: const TextStyle(color: Colors.white)),
-                selected: selectedClub?.id == c.id,
-                onTap: () {
-                  setState(() => selectedClub = c);
-                  Navigator.pop(context);
-                },
-              ),
-            )
-            .toList(),
-      ),
-    );
-  }
-
-  Widget _buildCallsList(List<dynamic> calls) {
+  Widget _buildCallsList(List<dynamic> calls, String clubId) {
     if (calls.isEmpty) {
       return const Center(
         child: Text(
@@ -127,7 +143,7 @@ class _WaiterPageState extends State<WaiterPage> {
                       ),
                     ),
                     Text(
-                      "Вызван в ${call.createdAt.hour}:${call.createdAt.minute}",
+                      "Вызван в ${call.createdAt.hour.toString().padLeft(2, '0')}:${call.createdAt.minute.toString().padLeft(2, '0')}",
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.mutedForeground,
@@ -139,10 +155,9 @@ class _WaiterPageState extends State<WaiterPage> {
               ShadcnButton(
                 size: ButtonSize.sm,
                 onPressed: () {
-                  context.read<AppProvider>().resolveWaiterCall(
-                        selectedClub!.id,
-                        call.id,
-                      );
+                  context
+                      .read<AppProvider>()
+                      .resolveWaiterCall(clubId, call.id);
                 },
                 child: const Text("Принято"),
               ),
@@ -151,5 +166,101 @@ class _WaiterPageState extends State<WaiterPage> {
         );
       },
     );
+  }
+
+  Widget _buildActiveOrdersList(
+      List<wm.Order> orders, String clubId, AppProvider app) {
+    if (orders.isEmpty) {
+      return const Center(
+        child: Text(
+          "Активных заказов нет",
+          style: TextStyle(color: AppColors.mutedForeground),
+        ),
+      );
+    }
+    return ListView.separated(
+      itemCount: orders.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final order = orders[index];
+        return ShadcnCard(
+          key: ValueKey(order.id),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          order.itemName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Стол ${order.tableNumber} • ${order.price} ₸",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.mutedForeground,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _StatusBadge(status: order.status),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (order.status == 'pending')
+                    Expanded(
+                      child: ShadcnButton(
+                        size: ButtonSize.sm,
+                        onPressed: () => app.updateOrderStatus(
+                            clubId, order.id, 'preparing'),
+                        child: const Text("Готовится"),
+                      ),
+                    ),
+                  if (order.status == 'preparing') ...[
+                    Expanded(
+                      child: ShadcnButton(
+                        size: ButtonSize.sm,
+                        onPressed: () =>
+                            app.updateOrderStatus(clubId, order.id, 'served'),
+                        child: const Text("Подано"),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  final String status;
+  const _StatusBadge({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = switch (status) {
+      'pending' => ('НОВЫЙ', Colors.orange),
+      'preparing' => ('ГОТОВИТСЯ', AppColors.primary),
+      'served' => ('ПОДАНО', AppColors.success),
+      _ => (status.toUpperCase(), AppColors.mutedForeground),
+    };
+    return ShadcnBadge(color: color, child: Text(label));
   }
 }
