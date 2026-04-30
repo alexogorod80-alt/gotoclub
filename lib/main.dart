@@ -110,13 +110,15 @@ class _AppInitializerState extends State<AppInitializer> {
     if (provider.currentUserProfile == null) {
       return const Scaffold(
         backgroundColor: AppColors.background,
-        body: Center(child: Text("Загрузка профиля...", style: TextStyle(color: Colors.white))),
+        body: Center(
+            child: Text("Загрузка профиля...",
+                style: TextStyle(color: Colors.white))),
       );
     }
 
     // 3. Role-based routing
     final role = provider.currentUserProfile!.role;
-    print("DEBUG: Current role is $role");
+    debugPrint("DEBUG: Current role is $role");
 
     Widget home;
     switch (role) {
